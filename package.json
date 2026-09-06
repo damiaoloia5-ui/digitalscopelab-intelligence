@@ -1,0 +1,25 @@
+{
+  "name": "digitalscopelab-intelligence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DigitalScope Intelligence — 全球科技前沿智能情报平台（DigitalScopeLab 生态）",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:web": "pnpm --filter @dsl-intelligence/web dev",
+    "dev:server": "pnpm --filter @dsl-intelligence/server dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.0"
+  }
+}

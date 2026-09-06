@@ -7,16 +7,38 @@
 
 ## 当前状态
 
-**Phase 0 立项规划**——四份立项文档已完成，待所有者确认后进入 M0 脚手架。
+**M0 脚手架已完成（2026-09-07）**——`pnpm verify` 全绿（format / lint /
+typecheck / test / build），双应用可启动并通过健康检查冒烟
+（server 3200 · web 3300）。下一里程碑：M1 数据层与采集流水线。
 
-| 文档 | 内容 |
-| --- | --- |
-| [docs/PRODUCT_PLAN.md](docs/PRODUCT_PLAN.md) | 产品规划（定位 / MVP 范围 / DSTI 指数方法论 / 里程碑 M0–M4） |
-| [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) | 技术架构（INT-001~008 决策 / 流水线 / 安全 / 部署） |
-| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | 数据库设计（MySQL dsl_intelligence / Prisma schema / 索引与全文检索） |
-| [docs/UI_DESIGN_PLAN.md](docs/UI_DESIGN_PLAN.md) | 页面设计（Terminal Noir 设计语言 / 组件规格 / 线框） |
+| 文档                                                             | 内容                                                                  |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [docs/PRODUCT_PLAN.md](docs/PRODUCT_PLAN.md)                     | 产品规划（定位 / MVP 范围 / DSTI 评分方法论 / 里程碑 M0–M4）          |
+| [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md) | 技术架构（INT-001~008 决策 / 流水线 / 安全 / 部署）                   |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md)               | 数据库设计（MySQL dsl_intelligence / Prisma schema / 索引与全文检索） |
+| [docs/UI_DESIGN_PLAN.md](docs/UI_DESIGN_PLAN.md)                 | 页面设计（Terminal Noir 设计语言 / 组件规格 / 线框）                  |
 
-## 技术栈（规划，对齐生态）
+## 仓库结构
+
+```
+apps/
+  web/       # Next.js 16 公开站（zh-CN 默认树 + /en 镜像树，端口 3300）
+  server/    # Express 5 后端（采集流水线 + AI 富化 + 管理写 API，端口 3200）
+packages/
+  shared/    # zod 契约与类型（错误信封 / 健康端点 / 分页）
+  database/  # Prisma schema 唯一所有权（dsl_intelligence；M1 落模型）
+  config/    # 共享 tsconfig 基座
+```
+
+## 开发
+
+```bash
+pnpm install
+pnpm dev          # 双应用并行（server:3200 / web:3300）
+pnpm verify       # 质量门禁：format:check + lint + typecheck + test + build
+```
+
+## 技术栈（对齐生态）
 
 - **web**：Next.js 16 + React 19 + TypeScript(strict) + Tailwind v4（CSS-first）
 - **server**：Node.js + Express 5 + TypeScript + zod

@@ -21,31 +21,31 @@
 
 ### 2.1 色彩 —— 「Terminal Noir」暗色优先
 
-| Token | 值 | 用途 |
-| --- | --- | --- |
-| `--color-bg-base` | `#05070D` | 页面底 |
-| `--color-bg-raised` | `#0B1220` | 卡片 / 面板 |
-| `--color-bg-overlay` | `rgba(18,26,43,.72)` + backdrop-blur 12px | 浮层（Vision Pro 层次，仅导航 / 抽屉 / 弹层） |
-| `--color-line` | `rgba(148,163,184,.14)` | 1px 分隔线（数据密度靠线不靠块） |
-| `--color-text-primary` | `#E6EAF2` | 主文本 |
-| `--color-text-secondary` | `#94A3B8` | 次文本 |
-| `--color-text-faint` | `#64748B` | 元信息 |
-| `--color-accent` | `#4DA3FF`（电蓝） | 主交互 / 链接 / 指数主色 |
-| `--color-signal-up` | `#34D399` | 指数上涨 / 正向 |
-| `--color-signal-down` | `#FB7185` | 下跌 / 负向 |
-| `--color-signal-neutral` | `#F59E0B` | 中性 / 观察 |
-| `--color-tier-1/2/3` | `#4DA3FF` / `#94A3B8` / `#64748B` | 信源可信分级徽标 |
+| Token                    | 值                                        | 用途                                          |
+| ------------------------ | ----------------------------------------- | --------------------------------------------- |
+| `--color-bg-base`        | `#05070D`                                 | 页面底                                        |
+| `--color-bg-raised`      | `#0B1220`                                 | 卡片 / 面板                                   |
+| `--color-bg-overlay`     | `rgba(18,26,43,.72)` + backdrop-blur 12px | 浮层（Vision Pro 层次，仅导航 / 抽屉 / 弹层） |
+| `--color-line`           | `rgba(148,163,184,.14)`                   | 1px 分隔线（数据密度靠线不靠块）              |
+| `--color-text-primary`   | `#E6EAF2`                                 | 主文本                                        |
+| `--color-text-secondary` | `#94A3B8`                                 | 次文本                                        |
+| `--color-text-faint`     | `#64748B`                                 | 元信息                                        |
+| `--color-accent`         | `#4DA3FF`（电蓝）                         | 主交互 / 链接 / 指数主色                      |
+| `--color-signal-up`      | `#34D399`                                 | 指数上涨 / 正向                               |
+| `--color-signal-down`    | `#FB7185`                                 | 下跌 / 负向                                   |
+| `--color-signal-neutral` | `#F59E0B`                                 | 中性 / 观察                                   |
+| `--color-tier-1/2/3`     | `#4DA3FF` / `#94A3B8` / `#64748B`         | 信源可信分级徽标                              |
 
 - 暗色为默认主题；`Paper`（浅色）token 同步定义（`--color-paper-*`）但 **MVP 不启用**（切换器 Phase 2；避免首版做半套）。
 - 对比度：正文 ≥ 4.5:1，大号数据 ≥ 3:1（§8）。
 
 ### 2.2 字体（next/font 自托管）
 
-| Token | 字体 | 用途 |
-| --- | --- | --- |
+| Token            | 字体                         | 用途                                          |
+| ---------------- | ---------------------------- | --------------------------------------------- |
 | `--font-display` | Space Grotesk + Noto Sans SC | 页面 H1/H2、指数大数字（数字用 tabular-nums） |
-| `--font-body` | Inter + Noto Sans SC | 正文 |
-| `--font-mono` | IBM Plex Mono | 数据列、时间戳、代码、Ticker |
+| `--font-body`    | Inter + Noto Sans SC         | 正文                                          |
+| `--font-mono`    | IBM Plex Mono                | 数据列、时间戳、代码、Ticker                  |
 
 字号阶（rem）：`12 / 13 / 15 / 17 / 20 / 28 / 40 / 56`；行高：正文 1.7（阅读页）、数据 1.3。
 
@@ -67,22 +67,22 @@
 
 ## 3. 组件清单（`src/components/`，含规格要点）
 
-| 组件 | 规格要点 |
-| --- | --- |
-| `TrendScoreGauge` | 当日 DSTI 趋势评分：大数字（display/56）+ 30 日 Sparkline + Δ（signal 色）+ formulaVersion 角标（链到 /methodology）；文案统一用「趋势评分」，不用「指数」（所有者确认） |
-| `TickerStrip` | 页顶细条（32px，mono/12）：Top 分类指数 Δ 轮换；标注「batch updated」时间 |
-| `MetricCard` | raised 底 + 1px line 边；标签（secondary/12）+ 值（mono/display）+ 子趋势 Sparkline |
-| `EventCard` | 重点事件：聚簇标题 + AI 要点首条 + 来源数徽标（`3 sources`）+ 分类 chip + Δ重要度 |
-| `CategoryTile` | 分类入口：icon + nameZh/nameEn + 24h 计数（mono）+ mini heat bar（7 日强度） |
-| `ArticleRow` | 列表行：`时间(mono/12) · 标题 · 来源徽标(tier 色) · 分类 · 重要度分(mono) · AIBadge`；hover 仅亮背景 4% |
-| `SourceBadge` | 来源名缩写 + tier 色点；tooltip 全名 + 分级说明 |
-| `AIBadge` | 「AI · model · 时间」mono/11 chip；点击展开溯源（promptVersion / inputHash / 置信度）——产品原则 2 的 UI 化 |
-| `EditorBadge` | 「人工 · 编辑/专家 · 姓名」mono/11 chip（signal-neutral 琥珀描边）；与 AIBadge 构成视觉对偶——Human Insight Layer 预留：MVP 用于简报编辑按语，Phase 2 文章 / 事件级激活 |
-| `TagChip` / `FilterBar` | 标签 chip（accent 4% 底）；筛选条 = 下拉（分类/来源/时间）+ 排序 toggle（重要度/时间） |
-| `SearchBar` | ⌘K 唤起全局搜索（焦点态 accent 下划线，无大框）；结果分组（文章/简报/分类） |
-| `EmptyState` | 图标 + 一句话现状 + 下一步动作链接（诚实空态，禁止装饰插画堆砌） |
-| `Skeleton` | 数据密度区骨架（列表行 / 指数卡），shimmer 禁用 → opacity 呼吸 |
-| `ProseBrief` | 简报正文的受限 Markdown 渲染（标题/列表/引用/链接白名单，无 HTML 注入面） |
+| 组件                    | 规格要点                                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `TrendScoreGauge`       | 当日 DSTI 趋势评分：大数字（display/56）+ 30 日 Sparkline + Δ（signal 色）+ formulaVersion 角标（链到 /methodology）；文案统一用「趋势评分」，不用「指数」（所有者确认） |
+| `TickerStrip`           | 页顶细条（32px，mono/12）：Top 分类指数 Δ 轮换；标注「batch updated」时间                                                                                                |
+| `MetricCard`            | raised 底 + 1px line 边；标签（secondary/12）+ 值（mono/display）+ 子趋势 Sparkline                                                                                      |
+| `EventCard`             | 重点事件：聚簇标题 + AI 要点首条 + 来源数徽标（`3 sources`）+ 分类 chip + Δ重要度                                                                                        |
+| `CategoryTile`          | 分类入口：icon + nameZh/nameEn + 24h 计数（mono）+ mini heat bar（7 日强度）                                                                                             |
+| `ArticleRow`            | 列表行：`时间(mono/12) · 标题 · 来源徽标(tier 色) · 分类 · 重要度分(mono) · AIBadge`；hover 仅亮背景 4%                                                                  |
+| `SourceBadge`           | 来源名缩写 + tier 色点；tooltip 全名 + 分级说明                                                                                                                          |
+| `AIBadge`               | 「AI · model · 时间」mono/11 chip；点击展开溯源（promptVersion / inputHash / 置信度）——产品原则 2 的 UI 化                                                               |
+| `EditorBadge`           | 「人工 · 编辑/专家 · 姓名」mono/11 chip（signal-neutral 琥珀描边）；与 AIBadge 构成视觉对偶——Human Insight Layer 预留：MVP 用于简报编辑按语，Phase 2 文章 / 事件级激活   |
+| `TagChip` / `FilterBar` | 标签 chip（accent 4% 底）；筛选条 = 下拉（分类/来源/时间）+ 排序 toggle（重要度/时间）                                                                                   |
+| `SearchBar`             | ⌘K 唤起全局搜索（焦点态 accent 下划线，无大框）；结果分组（文章/简报/分类）                                                                                              |
+| `EmptyState`            | 图标 + 一句话现状 + 下一步动作链接（诚实空态，禁止装饰插画堆砌）                                                                                                         |
+| `Skeleton`              | 数据密度区骨架（列表行 / 指数卡），shimmer 禁用 → opacity 呼吸                                                                                                           |
+| `ProseBrief`            | 简报正文的受限 Markdown 渲染（标题/列表/引用/链接白名单，无 HTML 注入面）                                                                                                |
 
 ## 4. 信息架构与路由树
 
@@ -187,14 +187,14 @@ DSTI 四因子公式（Trend Score 定位声明：相对评分而非绝对指数
 
 ### 5.6 Admin 模块（DigitalScope Admin 内，zh-CN 单语）
 
-| 页面（admin-web `/intelligence/*`） | 要点 |
-| --- | --- |
-| 总览 | 昨日入库 / 富化 / 发布计数 + 今日 DSTI + Job 健康 |
-| 内容管理（审核队列） | ENRICHED 列表 + 批量发布/拒绝/改分类/改标签 + 搜索过滤 |
-| 分类 / 标签 | 分类 CRUD（zh/en 必填）；标签合并 |
-| 来源 | 信源 CRUD + tier + 抓取配置 + lastStatus |
-| 简报 | 按日列表 → 草稿编辑器（章节拖排序 / Markdown / 引用条目）→ 发布/下线 |
-| 任务 | IngestJob 表 + 手动触发按钮 |
+| 页面（admin-web `/intelligence/*`） | 要点                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| 总览                                | 昨日入库 / 富化 / 发布计数 + 今日 DSTI + Job 健康                    |
+| 内容管理（审核队列）                | ENRICHED 列表 + 批量发布/拒绝/改分类/改标签 + 搜索过滤               |
+| 分类 / 标签                         | 分类 CRUD（zh/en 必填）；标签合并                                    |
+| 来源                                | 信源 CRUD + tier + 抓取配置 + lastStatus                             |
+| 简报                                | 按日列表 → 草稿编辑器（章节拖排序 / Markdown / 引用条目）→ 发布/下线 |
+| 任务                                | IngestJob 表 + 手动触发按钮                                          |
 
 视觉上完全继承 DigitalScope Admin 现有外壳（不另起炉灶）。
 

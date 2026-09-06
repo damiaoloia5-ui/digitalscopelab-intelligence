@@ -1,0 +1,15 @@
+// DigitalScope Intelligence — dsl_intelligence schema
+// 所有权：本仓（INT-004）。设计事实源：docs/DATABASE_DESIGN.md。
+// 模型于 M1 落地（Source/Category/Tag/Article/AiAnalysis/Entity/
+// DailyBrief/TrendSnapshot/IngestJob/HumanInsight…）。
+// 运行时连接：server=读写账户，web=只读账户（各自 .env 的 DATABASE_URL，
+// 最小权限模板见生态 DATABASE_BACKUP_RESTORE_RUNBOOK.md）。
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}

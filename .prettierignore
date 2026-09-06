@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+out
+coverage
+pnpm-lock.yaml
+src/generated
+.mimosa
+next-env.d.ts
