@@ -95,7 +95,7 @@ erDiagram
 | status | ArticleStatus | 状态机见 §4 |
 | importanceScore | Float? | 0–100，SCORE 阶段写入（公式版本随 TrendSnapshot.formulaVersion 体系） |
 | summaryShort | Text? | AI 短摘要（2–3 句，展示主摘要；来源=AiAnalysis kind=SUMMARY_SHORT） |
-| contentExtract | MediumText? | 正文抽取**纯文本**（仅 AI 输入，不公开展示——版权策略 §10） |
+| contentExtract | MediumText? | 正文抽取**纯文本**（仅 server 内 AI 分析输入；字段级白名单永不外显、90 天清空——§7 与 PRODUCT_PLAN §10 版权策略） |
 | signals | Json? | 外部热度：`{ hnPoints?, hnComments?, citations? }` |
 | topImageUrl | String(768)? | OG 图（卡片背景用，可空） |
 | rejectionReason | String(200)? | REJECTED 时必填（Admin 或自动规则） |
@@ -162,11 +162,11 @@ erDiagram
 | generatedAt / publishedAt / publishedByAdminId / publishedByAdminName | — | 管理者快照（身份事实在 platform，此处仅留快照字符串，不建用户外键） |
 | DailyBriefSection.id / briefId(FK) / sectionOrder / kind(BriefSectionKind: LEAD/CLUSTER/OBSERVATION/FORECAST/READING_LIST) / title / bodyMarkdown(Text) / articleRefs(Json, id 数组) / aiGenerated(Boolean) | — | 章节正文 Markdown（受限子集，渲染层白名单） |
 
-### 3.8 TrendSnapshot / TopicTrend（趋势指数）
+### 3.8 TrendSnapshot / TopicTrend（趋势评分，DSTI = DigitalScope Trend Score）
 
 | 表 | 字段 | 唯一约束 |
 | --- | --- | --- |
-| TrendSnapshot | snapshotDate · scope(GLOBAL/CATEGORY) · scopeKey('global' 或 category slug) · indexValue(0–100) · delta · components(Json：四因子明细) · formulaVersion | `@@unique([snapshotDate, scope, scopeKey])` |
+| TrendSnapshot | snapshotDate · scope(GLOBAL/CATEGORY) · scopeKey('global' 或 category slug) · score(0–100) · delta · components(Json：四因子明细) · formulaVersion | `@@unique([snapshotDate, scope, scopeKey])` |
 | TopicTrend | trendDate · topicSlug · label · score · delta · articleCount · momentum | `@@unique([trendDate, topicSlug])`（topic 来自实体 / 标签聚合，暂无 Topic 表） |
 
 ### 3.9 IngestJob（流水线观测）
@@ -178,6 +178,24 @@ erDiagram
 | stats | Json | `{ fetched, created, duplicated, enriched, failed, tokensUsed, costUsd }` |
 | error | Text? | FAILED 摘要（截断） |
 | triggeredBy | String(64) | `cron` / `admin:<id>` |
+
+### 3.10 HumanInsight（人工洞察层预留，MVP 建表）
+
+> Human Insight Layer 的数据地基（所有者确认预留，2026-09-07）。
+> MVP 只建表 + Admin 写入简报级按语；Phase 2 激活文章 / 事件级批注 UI（EditorBadge）。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| id | Int | PK |
+| targetType | HumanInsightTarget | ARTICLE / CATEGORY / BRIEF（多态引用，不建硬 FK；目标删除的级联清理走服务层） |
+| targetId | Int | 挂载目标 id |
+| kind | HumanInsightKind | EDITOR_NOTE（编辑按语）/ EXPERT_TAKE（专家观点）/ CORRECTION（更正） |
+| bodyMarkdown | Text | 受限 Markdown（同 ProseBrief 渲染白名单） |
+| authorName | String(64) | 署名快照（身份事实在 platform，不建用户外键） |
+| isVisible | Boolean | 默认 true |
+| createdAt / updatedAt | DateTime | |
+
+索引：`(targetType, targetId)`；`(kind, isVisible)`。
 
 ## 4. 枚举与状态机
 
@@ -258,3 +276,4 @@ await prisma.$queryRaw<ArticleRow[]>`
 | Company Radar | CompanyProfile（entityId FK + 融资/领域/官网）、CompanyEvent（entityId + 时间线事件） | Entity(type=COMPANY) + ArticleEntity 持续积累 |
 | Research Radar | Paper（arXiv 元数据 + AiAnalysis kind 扩展 REVIEW） | Source(type=API) 已支持 arXiv 适配 |
 | Trend Map | Topic 表（主题实体化）+ 共现边表 | TopicTrend 时序 + ArticleEntity 共现可算边权 |
+| Knowledge Graph | EntityRelation（from/to/kind：competes·invests·partners·depends_on·acquires · confidence · evidenceArticleId?）+ 实体消歧升级（别名库 / 知识源对齐） | Entity + ArticleEntity 共现积累；normalizedName 命名规范预留对齐 Blog 标签 slug——支撑 DigitalScope 全生态实体关联（跨仓走契约，不共库） |

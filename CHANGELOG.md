@@ -5,6 +5,19 @@
 
 ## [Unreleased]
 
+### Changed — Phase 0 所有者确认反馈落地（2026-09-07）
+
+- DSTI 更名定位为 **DigitalScope Trend Score**（趋势评分），避免过早
+  绝对化；TrendSnapshot 字段 indexValue → score；UI 组件 IndexGauge →
+  TrendScoreGauge，文案统一「趋势评分」。
+- 新增 **Human Insight Layer 设计预留**：HumanInsight 表（MVP 建表，
+  Phase 2 激活）、EditorBadge 组件与 AIBadge 视觉对偶、产品原则 7。
+- **版权策略强化**：只展示摘要 + 分析，contentExtract 字段级白名单
+  永不进入公开契约，90 天清空。
+- Admin 来源管理增加**测试抓取 dry-run** 能力。
+- 预留 **Knowledge Graph / 全生态实体关联**：EntityRelation 设计 +
+  normalizedName 对齐 Blog 标签规范（跨仓走契约）。
+
 ### Added — Phase 0 立项规划（2026-09-07）
 
 - 产品规划 `docs/PRODUCT_PLAN.md`：定位与差异化、MVP 范围与验收标准、

@@ -171,7 +171,7 @@ MODERATE (Admin)        发布 / 拒绝 / 改分类 —— logAdminAction
       ↓ (status: PUBLISHED / REJECTED)
 [cron 每日 05:00] BRIEF  当日 Top 聚簇组装草稿（AI 起草章节 + 引用文章）
       ↓ Admin 编辑 → 发布 → HMAC webhook → web revalidateTag('briefs')
-[cron 每日 06:00] TREND   DSTI 计算（全局+分类）→ TrendSnapshot(formulaVersion)
+[cron 每日 06:00] TREND   DSTI 趋势评分计算（全局+分类）→ TrendSnapshot(formulaVersion)
 [cron 每日 03:00] CLEANUP 过期 INGESTED 未富化清理 · 归档策略执行
 ```
 
@@ -205,6 +205,7 @@ web 内部经 Next API routes 直读数据库（search/revalidate/health）；**
 4. **抓取面**：SSRF 守卫（§5）；信源白名单（Admin 管理）；robots / 频率尊重。
 5. **内容面**：入库正文转纯文本存储（无 HTML 执行面）；AI 输出 zod 校验后才可展示；CSP 限制外部脚本为 none（自托管字体 / 无第三方 JS）。
 6. **限流**：公开 API routes 限流（express-rate-limit 同型实现于 Next 层或 Nginx 层，实现期定）；admin 代理面继承 api-server 限流。
+7. **字段级暴露白名单**：公开端所有查询 / 响应契约 select 显式字段；`contentExtract` **不存在于任何公开响应 schema**（packages/shared 契约层面即不定义该字段）——从契约根上杜绝正文外泄（版权策略，所有者确认强化）。
 
 ## 9. 环境变量清单（.env.example 全量）
 
@@ -260,4 +261,5 @@ web 内部经 Next API routes 直读数据库（search/revalidate/health）；**
 
 - **不做的**：Redis / 消息队列（INT-005 接口预留）、Meilisearch（MySQL FULLTEXT 先行，检索层接口化）、多语言分词服务（ngram 先行）。
 - **明确的债**：SimHash 聚簇 v1 为标题级（无语义），Phase 2 升级 embedding 近邻；DSTI 权重为人工设定 v1，观察期后校准。
+- **预留（所有者确认，2026-09-07）**：Human Insight Layer（HumanInsight 表，MVP 建表、Phase 2 激活，见 DATABASE_DESIGN §3.10）；Knowledge Graph 与全生态实体关联（EntityRelation 预留设计见 DATABASE_DESIGN §10；跨仓关联仍只走契约，不共库）。
 - **升级路径**：三者均已被接口边界隔离（DedupPort / SearchPort / TrendFormula），替换不动模块外壳。

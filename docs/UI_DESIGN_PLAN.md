@@ -69,7 +69,7 @@
 
 | 组件 | 规格要点 |
 | --- | --- |
-| `IndexGauge` | 当日 DSTI：大数字（display/56）+ 30 日 Sparkline + Δ（signal 色）+ formulaVersion 角标（链到 /methodology） |
+| `TrendScoreGauge` | 当日 DSTI 趋势评分：大数字（display/56）+ 30 日 Sparkline + Δ（signal 色）+ formulaVersion 角标（链到 /methodology）；文案统一用「趋势评分」，不用「指数」（所有者确认） |
 | `TickerStrip` | 页顶细条（32px，mono/12）：Top 分类指数 Δ 轮换；标注「batch updated」时间 |
 | `MetricCard` | raised 底 + 1px line 边；标签（secondary/12）+ 值（mono/display）+ 子趋势 Sparkline |
 | `EventCard` | 重点事件：聚簇标题 + AI 要点首条 + 来源数徽标（`3 sources`）+ 分类 chip + Δ重要度 |
@@ -77,6 +77,7 @@
 | `ArticleRow` | 列表行：`时间(mono/12) · 标题 · 来源徽标(tier 色) · 分类 · 重要度分(mono) · AIBadge`；hover 仅亮背景 4% |
 | `SourceBadge` | 来源名缩写 + tier 色点；tooltip 全名 + 分级说明 |
 | `AIBadge` | 「AI · model · 时间」mono/11 chip；点击展开溯源（promptVersion / inputHash / 置信度）——产品原则 2 的 UI 化 |
+| `EditorBadge` | 「人工 · 编辑/专家 · 姓名」mono/11 chip（signal-neutral 琥珀描边）；与 AIBadge 构成视觉对偶——Human Insight Layer 预留：MVP 用于简报编辑按语，Phase 2 文章 / 事件级激活 |
 | `TagChip` / `FilterBar` | 标签 chip（accent 4% 底）；筛选条 = 下拉（分类/来源/时间）+ 排序 toggle（重要度/时间） |
 | `SearchBar` | ⌘K 唤起全局搜索（焦点态 accent 下划线，无大框）；结果分组（文章/简报/分类） |
 | `EmptyState` | 图标 + 一句话现状 + 下一步动作链接（诚实空态，禁止装饰插画堆砌） |
@@ -110,7 +111,7 @@ Phase 2 预留（不进导航）：/companies /research /trends
 ┌─ TickerStrip ──────────────────────────────────────────────────────── ┐
 ├───────────────────────────────────────────────────────────────────────┤
 │ ┌───────────────────────┐ ┌──────────────┐ ┌──────────────┐          │
-│ │  DSTI  62.4   ▲ +3.1 │ │ AI 分类指数   │ │ Chips 分类指数│  …×4–6   │
+│ │  DSTI 评分 62.4  ▲ +3.1 │ │ AI 分类评分   │ │ Chips 分类评分 │  …×4–6   │
 │ │  [30d sparkline]      │ │ 58.1 ▼ -0.8  │ │ 71.2 ▲ +5.4  │   Metric │
 │ │  formula v1 →methodology│ [spark]     │ │ [spark]      │   Cards  │
 │ └───────────────────────┘ └──────────────┘ └──────────────┘          │
@@ -137,7 +138,7 @@ Phase 2 预留（不进导航）：/companies /research /trends
 ┌ 720px 阅读列 ──────────────────────────────────────────┐
 │ DIGITALSCOPE DAILY BRIEF   2026-09-07  (mono/13)        │
 │ 今日全球科技情报 · 第 042 期            [H1, display]    │
-│ 编辑按语（人工，无 AIBadge）……                          │
+│ 编辑按语 [人工·EditorBadge] ……                              │
 │ ── 1. LEAD ── 当日主线                                   │
 │    正文 Markdown（ProseBrief）                           │
 │    └ 引用条目：标题 + 来源徽标 + 原文 →（articleRefs）   │
@@ -182,7 +183,7 @@ Phase 2 预留（不进导航）：/companies /research /trends
 
 ### 5.5 `/methodology`
 
-DSTI 四因子公式、权重表、formulaVersion 变更日志、基线校准说明、局限性声明、免责声明。静态页，双语。
+DSTI 四因子公式（Trend Score 定位声明：相对评分而非绝对指数）、权重表、formulaVersion 变更日志、基线校准说明、局限性声明、免责声明。静态页，双语。
 
 ### 5.6 Admin 模块（DigitalScope Admin 内，zh-CN 单语）
 
@@ -220,7 +221,7 @@ DSTI 四因子公式、权重表、formulaVersion 变更日志、基线校准说
 
 - [ ] 首屏无装饰性大图 / 渐变横幅；数据先行。
 - [ ] 所有 AI 内容旁有 AIBadge，可展开溯源。
-- [ ] 所有指数可点击跳方法论；无「孤立数字」。
+- [ ] 所有趋势评分可点击跳方法论；无「孤立数字」。
 - [ ] 列表行密度一致（无瀑布流卡片混排）。
 - [ ] 空态诚实（计数 0 / 无数据说明），无占位假图。
 - [ ] zh/en 逐页对应（词典 keys 一致性由编译期保证，文案人工核对）。

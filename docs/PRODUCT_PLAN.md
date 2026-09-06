@@ -28,7 +28,7 @@
 ### 2.2 差异化（我们与「新闻聚合站 / 廉价 AI 资讯站」的区别）
 
 1. **信号密度而非信息量**：每条内容经 AI 结构化（要点 / 实体 / 重要度评分 / 置信度），首屏给指数与事件，不给文章瀑布流。
-2. **可解释的趋势量化**：DSTI 趋势指数（§9）有公开方法论页、公式版本化，可被审视——不是拍脑袋热词榜。
+2. **可解释的趋势量化**：DSTI 趋势评分（§9）有公开方法论页、公式版本化，可被审视——不是拍脑袋热词榜。
 3. **可审计的 AI**：每条 AI 输出记录模型、Prompt 版本、输入指纹、成本（见 DATABASE_DESIGN AiAnalysis），AIBadge 前端明示「AI 生成 + 模型 + 时间」。
 4. **诚实的产品边界**：不机器假翻译、不全文转载、不伪装人工编辑；AI 摘要永远标注并可回溯原文。
 5. **生态协同**：与 Blog（深度分析）、Main（品牌矩阵）、统一 Admin（管理面）形成 DigitalScopeLab 闭环，而非孤岛站点。
@@ -39,7 +39,7 @@
 | --- | --- | --- |
 | 一线开发者 Alex | 早 coffee 5 分钟扫完昨日全球大事与趋势变化 | Daily Brief |
 | 学生 / 研究者 Maya | 追踪某技术方向（如 LLM 推理优化）的演进脉络 | 分类页 + 标签 + Phase 2 Research Radar |
-| 技术负责人 Sam | 周会前引用趋势指数说明方向热度与拐点 | Dashboard 指数 + Methodology |
+| 技术负责人 Sam | 周会前引用趋势评分说明方向热度与拐点 | Dashboard 评分 + Methodology |
 | 创业者 Rin | 盯竞品与资本动向 | 分类（Business）+ Phase 2 Company Radar |
 
 ## 4. 核心价值循环
@@ -67,6 +67,7 @@
 4. **诚实空态**：无数据就显示空态说明，不造数据、不放占位假入口（对齐生态规则 7/12）。
 5. **双语诚实**：UI 双语完整；内容不假翻译（§11）。
 6. **管理面统一**：不自建 Admin，一切管理进 DigitalScope Admin（生态铁律）。
+7. **人机分层（Human Insight Layer 预留）**：AI 内容与人工洞察严格分层标注（AIBadge / EditorBadge 对偶）；MVP 打数据地基（HumanInsight 表 + 简报编辑按语），Phase 2 激活文章 / 事件级编辑批注与专家观点。
 
 ## 6. Phase 1（MVP）范围与验收标准
 
@@ -76,7 +77,7 @@
 
 | 能力 | 验收标准 |
 | --- | --- |
-| 今日科技趋势指数（DSTI） | 显示当日全局指数 + 30 日走势 + 环比变化；数据缺失时显示空态与方法论入口，不显示假指数 |
+| 今日科技趋势评分（DSTI） | 显示当日全局评分 + 30 日走势 + 环比变化；数据缺失时显示空态与方法论入口，不显示假评分 |
 | 今日重点事件 | Top 5 事件（按重要度聚簇），每条含 AI 要点、来源数、分类、原文链接 |
 | 分类入口 | 分类网格（slug 路由），数量与 Admin 分类管理一致；空分类显示计数 0 而非隐藏假数据 |
 | 辅助区 | 最新 Brief 入口、近期高热标签、全局 Ticker（实时性声明为「按批次更新」） |
@@ -117,7 +118,7 @@
 | 内容管理 | 审核队列（ENRICHED 待审）：批量发布 / 拒绝 / 改分类 / 改标签；按状态 / 分类 / 来源 / 搜索过滤 |
 | 分类管理 | 分类 CRUD（zh/en 双语名、排序、启停）；停用分类不出现在公开端 |
 | 发布管理 | Daily Brief 草稿编辑与发布 / 下线；发布记录可查 |
-| 来源管理 | 信源 CRUD（分级 / 抓取配置 / 启停） |
+| 来源管理 | 信源 CRUD（分级 / 抓取配置 / 启停）+ 测试抓取 dry-run（预览最近条目，不落库） |
 | 任务监控 | IngestJob 列表 + 手动触发（抓取 / 富化 / 简报 / 指数计算） |
 | 生态合规 | 经 api-server 代理（requireAdmin + logAdminAction(product='intelligence')）；Admin zh-CN 单语（生态语言政策） |
 
@@ -128,6 +129,8 @@
 | Company Radar | 公司档案、动态追踪、时间线 | Entity(type=COMPANY) + ArticleEntity 已持续积累 |
 | Research Radar | 论文追踪、技术分析 | Source(type=API, arXiv) 预留；AiAnalysis kind 可扩展 |
 | Trend Map | 科技趋势图谱（实体 / 主题关系可视化） | TopicTrend 时序 + ArticleEntity 共现数据已积累 |
+| Human Insight Layer 激活 | 文章 / 事件级编辑批注、专家观点、更正（EditorBadge 呈现，与 AI 内容视觉对偶） | HumanInsight 表（MVP 建表）+ Brief editorNote 已人工标注 |
+| Knowledge Graph | 实体关系图谱 + DigitalScope 全生态实体关联（跨仓走契约，不共库） | Entity / ArticleEntity 持续积累 + EntityRelation 预留设计（DATABASE_DESIGN §10） |
 
 Phase 2 路由（`/companies` `/research` `/trends`）**不进导航**，直至真实可用（生态规则 12）。
 
@@ -139,23 +142,26 @@ Phase 2 路由（`/companies` `/research` `/trends`）**不进导航**，直至�
 - 不做实时推送 / WebSocket（批次更新，页面明示更新节奏）。
 - 不做自建独立 Admin（生态铁律 1）。
 
-## 9. DSTI 趋势指数方法论 v1
+## 9. DSTI 趋势评分方法论 v1
 
-**DSTI = DigitalScope Tech Index**，衡量「全球科技领域受关注与活跃程度」的日度综合指数。
+**DSTI = DigitalScope Trend Score**（趋势评分）。初期刻意定位为 **Score**
+而非 Index/指数——评分是相对量、可解释、可迭代，避免过早绝对化
+（所有者确认，2026-09-07）。衡量「全球科技领域受关注与活跃程度」的
+日度综合评分。
 
 - **输入信号**（全部来自已入库数据，可回溯）：
   1. Volume：当日入库文章数（按来源可信分级加权）；
   2. Momentum：24h 量 vs 前 7 日基线的对数比值；
   3. Engagement：外部热度信号分位（HN points 等，存于 Article.signals）；
   4. Breadth：覆盖独立信源数 / 独立实体数（防单源刷量）。
-- **输出**：全局指数 + 各分类指数，每日一条 TrendSnapshot（含 components 明细与 formulaVersion）。
+- **输出**：全局评分 + 各分类评分，每日一条 TrendSnapshot（含 components 明细与 formulaVersion）。
 - **基线校准**：上线前 14 天观察期数据校准，锚定均值 = 50（0–100 标尺）。
 - **透明性**：`/methodology` 页公开公式、权重、版本与局限性声明；公式变更必须升 formulaVersion 并在页面公告。
 - **诚实边界**：指数是趋势参考，不构成投资建议（页面固定声明）。
 
 ## 10. 内容合规与版权策略
 
-1. **只存摘要与结构化数据**：正文抽取仅用于 AI 分析输入，公开端只展示 AI 摘要 + 标题 + 链接；不缓存 / 不展示全文。
+1. **只展示摘要与分析，不公开转载正文**（所有者确认强化，2026-09-07）：正文抽取（contentExtract）仅作为 server 内网 AI 分析输入，**永不进入任何公开端点 / 响应契约**（字段级白名单强制，见 TECHNICAL_ARCHITECTURE §8），90 天后清空；公开端只有标题 + AI 摘要 / 分析 + 元数据 + 原文链接。
 2. **归因与分级**：每条内容展示来源名 + 可信分级 + 原文直链。
 3. **信源白名单 + 善意使用**：仅采集公开 RSS / 开放 API，遵守 robots 与各源 ToS；信源可申请剔除（Source.isActive 即时下线）。
 4. **AI 标注**：所有 AI 生成内容带 AIBadge；摘要为「生成式概括」而非翻译，不冒充原文。
@@ -175,6 +181,7 @@ Phase 2 路由（`/companies` `/research` `/trends`）**不进导航**，直至�
 - **跨站数据互通**：跨仓只走 HTTP + JSON 契约（生态规则 8）：
   - v1：Admin（platform）↔ intelligence-server（service token）管理面；web ↔ MySQL 只读读面；
   - 上线后：Main 产品矩阵登记 ServiceItem（双语，指向 intelligence.*）；
+  - 实体关联预留：Entity 归一化命名体系未来对齐 Blog 标签 / Main ServiceItem，形成全生态知识图谱（跨仓仍只走契约，不共库）；
   - 未来：深度分析文章可由 Blog 引用 / 联动（Blog 侧决策）；生态 Public API 经 api.* Gateway 统一开放时，intelligence 提供只读端点接入。
 
 ## 13. 成功指标（上线后 90 天观察）
