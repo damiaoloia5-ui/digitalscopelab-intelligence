@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# builds
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# env & secrets
+.env
+.env.local
+.env.*.local
+
+# logs & runtime
+logs/
+*.log
+pm2-*.log
+
+# os / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
