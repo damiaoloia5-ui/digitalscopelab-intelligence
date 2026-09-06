@@ -24,3 +24,4 @@ pm2-*.log
 Thumbs.db
 .idea/
 .vscode/
+.mimosa/
