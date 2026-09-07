@@ -1,0 +1,21 @@
+# DigitalScope Intelligence — server（Express 5 + tsup 产物）
+FROM node:20-alpine AS builder
+WORKDIR /app
+RUN corepack enable
+COPY pnpm-workspace.yaml package.json ./
+COPY packages/shared/package.json packages/shared/
+COPY packages/database/package.json packages/database/
+COPY packages/config/package.json packages/config/
+COPY apps/server/package.json apps/server/
+RUN pnpm install --frozen-lockfile || pnpm install
+COPY . .
+RUN pnpm --filter @dsl-intelligence/database db:generate && pnpm --filter @dsl-intelligence/server build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production PORT=3200
+COPY --from=builder /app/apps/server/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/apps/server/node_modules ./apps/server/node_modules
+EXPOSE 3200
+CMD ["node", "dist/index.js"]

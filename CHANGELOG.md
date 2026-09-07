@@ -5,6 +5,22 @@
 
 ## [Unreleased]
 
+### Added — M6 Production Hardening（2026-09-07）
+
+- **部署物料**：PM2 ecosystem（web 3300 cluster×2 / server 3200 fork，
+  dsl-* 命名）；Nginx 参考配置（含 limit_req zone 与 certbot 说明）；
+  deploy.sh（verify→build→rsync→symlink→pm2 reload→健康检查→失败回滚）；
+  Dockerfile.web/.server + docker-compose.yml（本地全栈）。
+- **备份与恢复**：intelligence-backup.sh（mysqldump --single-transaction，
+  7 天滚动）；**恢复演练实测通过**（dump→恢复库→逐表计数一致 65/19/24→清理）。
+- **安全加固**：/api/search 应用层限流（30 req/min/IP，429+Retry-After）
+  - Nginx limit_req 双层；六面安全复核报告（SSRF/SQL/鉴权链/输入/密钥/AI）。
+- **性能核对**：ISR 300s 全量、复合索引命中、FULLTEXT、生态契约 API
+  缓存 300s。
+- **Final Audit 六份文档**（docs/reports/）：产品完成 / 技术架构 /
+  数据库说明 / 部署文档 / 安全审计 / 功能验收清单。
+- `pnpm verify` 退出码 0；Mimosa 终审完整扫描 0 findings / 0 受影响依赖。
+
 ### Added — M5 DigitalScope 生态融合（2026-09-07）
 
 - **Blog 关联契约** `GET /api/related?q=&limit=`（公开可缓存 300s）：

@@ -7,11 +7,12 @@
 
 ## 当前状态
 
-**M5 生态融合已完成（2026-09-07）**——四大生态契约就绪：
-`/api/related`（Blog 关联）、`/api/graph/export`（Diagram 图数据源）、
-`/api/devprompt/:id`（事件→开发提示词，Brief 页内嵌面板）、Tools 推荐
-钩子（配置驱动）。契约文档见 docs/ECOSYSTEM_INTEGRATION.md。
-下一里程碑：M6 Production Hardening（性能 / 安全 / 部署 / 备份 / 终审）。
+**M0–M6 全部完成（2026-09-07）——产品达到「全球科技情报平台 MVP+」**：
+采集流水线 · AI 四步富化（Provider 抽象）· Daily Brief 全链路 ·
+Human Insight Layer · Knowledge Graph（Company/Technology Radar）·
+四大生态融合契约 · 生产加固（PM2/Nginx/Docker/备份演练/限流）。
+终审六报告见 docs/reports/。待外部输入：OpenAI 兼容端点凭据、
+platform Admin 模块挂载、DSTI 校准、域名上线登记。
 
 | 文档                                                             | 内容                                                                  |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- |

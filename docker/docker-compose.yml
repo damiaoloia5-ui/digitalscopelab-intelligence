@@ -1,0 +1,49 @@
+# DigitalScope Intelligence — 本地全栈编排（开发/演示用）
+# 生产部署走 PM2 + Nginx（docs/reports/04_DEPLOYMENT.md），不用本文件。
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: dsl-dev-root
+      MYSQL_DATABASE: dsl_intelligence
+    ports:
+      - '3316:3306'
+    volumes:
+      - dsl-int-mysql:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+      interval: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    environment:
+      DATABASE_URL: mysql://root:dsl-dev-root@mysql:3306/dsl_intelligence
+      INTELLIGENCE_SERVICE_TOKEN: dev-intelligence-service-token
+      INTELLIGENCE_REVALIDATE_SECRET: dev-intelligence-revalidate-secret
+      INTELLIGENCE_PIPELINE_ENABLED: 'false'
+      WEB_PUBLIC_URL: http://web:3300
+    ports:
+      - '3200:3200'
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.web
+    environment:
+      DATABASE_URL: mysql://dsl_int_web:dev-int-web@mysql:3306/dsl_intelligence
+      NEXT_PUBLIC_SITE_URL: http://localhost:3300
+      INTELLIGENCE_REVALIDATE_SECRET: dev-intelligence-revalidate-secret
+    ports:
+      - '3300:3300'
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  dsl-int-mysql:
