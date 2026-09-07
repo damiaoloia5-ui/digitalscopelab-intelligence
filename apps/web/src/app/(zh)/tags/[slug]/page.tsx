@@ -1,0 +1,34 @@
+import { SignalsView } from '@/features/signals/signals-view'
+import { dictionaries } from '@/lib/i18n/dictionaries'
+import { pageMeta, parsePageParam, type RawSearchParams } from '@/lib/i18n/page-helpers'
+
+const dict = dictionaries['zh-CN']
+
+export default async function TagPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<RawSearchParams>
+}) {
+  const [{ slug }, sp] = await Promise.all([params, searchParams])
+  return (
+    <SignalsView
+      locale="zh-CN"
+      dict={dict}
+      page={parsePageParam(sp)}
+      sort={parseStringParamSafe(sp) === 'recent' ? 'recent' : 'importance'}
+      tagSlug={slug}
+    />
+  )
+}
+
+function parseStringParamSafe(sp: RawSearchParams): string | undefined {
+  const raw = Array.isArray(sp.sort) ? sp.sort[0] : sp.sort
+  return typeof raw === 'string' ? raw : undefined
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  return pageMeta('zh-CN', `/tags/${slug}`, `#${slug} · ${dict.site.name}`)
+}

@@ -5,6 +5,39 @@
 
 ## [Unreleased]
 
+### Added — M2 Web 主体（2026-09-07）
+
+- **页面定位升级为 Intelligence Brief**（所有者要求 #3）：文章即简报、
+  列表即信号流（Signal Feed）、详情即 Brief——全站情报语义，非新闻门户。
+- **Dashboard（终端式总览，非门户布局）**：DSTI 校准空态卡（链方法论）、
+  24h/48h 真实信号统计（发布量 / 活跃分类 / 重点事件 / 活跃信源 + spark）、
+  重点事件聚簇卡（同事件多源）、Impact 分析面板（AI 启用前置空态）、
+  公司·技术实体关联栏、最新信号流；顶部分类信号强度条（真实计数）。
+- **Intelligence Brief 详情页**：来源徽标（T1/T2/T3）/ AI 摘要卡（AIBadge
+  标注，未生成时诚实空态）/ 影响分析（要点 + 置信度）/ 实体关联 chips /
+  原文链接主按钮 + 免责声明 / 同聚簇报道。
+- **Signal Feed + 分类页 + 标签页**：链接式筛选（分类 / 重要度 / 时间排序）、
+  分页（保留 query）、热门标签侧栏、信源分级说明；分类 / 标签页复用同一
+  视图（预过滤 + 标题导语）。
+- **搜索**：`/search` 页 + `/api/search`（zod 校验）；MySQL FULLTEXT
+  （ngram，中英文）全文检索经 Prisma 标签模板参数绑定（SQL 铁律）；
+  分组结果：信号（真实）+ 公司/技术实体（真实 Entity 查询）+ 趋势组 M3
+  预留（结构就位，不渲染假 tab）。
+- **双语路由树**：(zh) 路由组（默认无前缀）+ /en 完整镜像（7 页 ×2）；
+  词典编译期键对齐 + hreflang 三元组（zh/en/x-default）+ canonical。
+- **web 只读架构落地**（INT-004）：dsl_int_web SELECT-only 账户直连；
+  全部查询显式 select 白名单（contentExtract 永不出现在 web 面）；
+  `safe()` 包装使 CI 无库构建降级为诚实空态、运行期 ISR（300s）回填。
+- **Terminal Noir 组件库**：SiteHeader/Footer、TickerStrip、SignalStatCard
+  + SparkBars（自绘 SVG）、EventCard、SignalRow、SourceBadge/CategoryChip/
+  TagChip/AiBadge/EntityChip、SectionHeader/EmptyState、Pagination（链接式）。
+- **方法论页**：DSTI 定位（Trend Score 非 Index）/ 四因子 / 基线校准 /
+  局限性 / 免责声明（双语静态页）。
+- **dev 预览脚本** `apps/server/scripts/promote-preview.ts`：将真实抓取
+  文章推进为 PUBLISHED（人工审核语义，摘要留空诚实呈现待生成态）。
+- 冒烟：16 路由全 200、动态页真实数据渲染、搜索 API FULLTEXT 评分生效、
+  hreflang/canonical、分类/标签/404 正确；`pnpm verify` 退出码 0。
+
 ### Added — M1 数据与流水线（2026-09-07）
 
 - **数据库落地**（packages/database）：全量 14 表 schema（Source/Category/Tag/
