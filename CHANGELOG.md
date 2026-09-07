@@ -29,8 +29,8 @@
   全部查询显式 select 白名单（contentExtract 永不出现在 web 面）；
   `safe()` 包装使 CI 无库构建降级为诚实空态、运行期 ISR（300s）回填。
 - **Terminal Noir 组件库**：SiteHeader/Footer、TickerStrip、SignalStatCard
-  + SparkBars（自绘 SVG）、EventCard、SignalRow、SourceBadge/CategoryChip/
-  TagChip/AiBadge/EntityChip、SectionHeader/EmptyState、Pagination（链接式）。
+  - SparkBars（自绘 SVG）、EventCard、SignalRow、SourceBadge/CategoryChip/
+    TagChip/AiBadge/EntityChip、SectionHeader/EmptyState、Pagination（链接式）。
 - **方法论页**：DSTI 定位（Trend Score 非 Index）/ 四因子 / 基线校准 /
   局限性 / 免责声明（双语静态页）。
 - **dev 预览脚本** `apps/server/scripts/promote-preview.ts`：将真实抓取
