@@ -208,6 +208,14 @@ export const zhCN = {
       related_to: '关联',
     },
   },
+  devprompt: {
+    title: 'DevPrompt',
+    subtitle: '由本信号元数据模板化生成的开发提示词（非 AI 撰写）',
+    api: 'API',
+  },
+  toolsSection: {
+    title: '生态工具推荐',
+  },
 }
 
 export type Dictionary = typeof zhCN
@@ -423,6 +431,14 @@ export const enUS: Dictionary = {
       based_on: 'based on',
       related_to: 'related to',
     },
+  },
+  devprompt: {
+    title: 'DevPrompt',
+    subtitle: 'Template-generated dev prompt from this signal’s metadata (not AI-written)',
+    api: 'API',
+  },
+  toolsSection: {
+    title: 'Ecosystem tools',
   },
 }
 

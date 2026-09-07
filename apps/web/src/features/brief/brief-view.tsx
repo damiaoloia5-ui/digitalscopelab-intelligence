@@ -18,6 +18,8 @@ import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 import { localePath } from '@/lib/i18n/routing'
 import { Markdown } from '@/lib/markdown'
+import { buildDevPrompt } from '@/lib/data/ecosystem'
+import { toolsForCategory } from '@/config/ecosystem-tools'
 import { safe } from '@/lib/prisma'
 
 /**
@@ -205,6 +207,49 @@ export async function BriefView({
           {dict.brief.originalDisclaimer}
         </p>
       </section>
+
+      {/* DevPrompt（生态关联：信号 → 开发提示词，模板化非 AI） */}
+      <section className="mt-8">
+        <SectionHeader
+          kicker="DEVPROMPT"
+          title={dict.devprompt.title}
+          subtitle={dict.devprompt.subtitle}
+        />
+        <pre className="overflow-x-auto rounded border border-line bg-bg-raised p-4 font-mono text-xs leading-6 text-text-secondary">
+          {buildDevPrompt(
+            {
+              title: brief.title,
+              url: brief.url,
+              sourceName: brief.source.name,
+              tags: brief.tags,
+              entities: entities.map((entity) => entity.name),
+            },
+            locale === 'zh-CN' ? 'zh' : 'en',
+          )}
+        </pre>
+        <p className="mt-1 font-mono text-[10px] text-text-faint">
+          {dict.devprompt.api}: <code>/api/devprompt/{brief.id}</code>
+        </p>
+      </section>
+
+      {toolsForCategory(brief.category?.slug).length > 0 && (
+        <section className="mt-8">
+          <SectionHeader kicker="TOOLS" title={dict.toolsSection.title} />
+          <div className="flex flex-wrap gap-2">
+            {toolsForCategory(brief.category?.slug).map((tool) => (
+              <a
+                key={tool.url}
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded border border-line bg-bg-raised px-3 py-2 text-xs text-text-secondary hover:border-accent/40 hover:text-accent"
+              >
+                {locale === 'zh-CN' ? tool.descriptionZh : tool.descriptionEn}
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 同聚簇报道 */}
       <section className="mt-10">

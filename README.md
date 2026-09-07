@@ -7,11 +7,11 @@
 
 ## 当前状态
 
-**M4 Knowledge Graph 已完成（2026-09-07）**——EntityRelation 迁移 + 19 实体
-24 关系种子网络；Company Radar（/companies）、Technology Radar
-（/technologies）、Knowledge Graph（/graph）全部上线（zh/en）。
-实体消歧键与 AI 抽取对齐，AI 富化启用后图谱自动生长。
-下一里程碑：M5 DigitalScope 生态融合（Blog/Diagram/DevPrompt/Tools 关联）。
+**M5 生态融合已完成（2026-09-07）**——四大生态契约就绪：
+`/api/related`（Blog 关联）、`/api/graph/export`（Diagram 图数据源）、
+`/api/devprompt/:id`（事件→开发提示词，Brief 页内嵌面板）、Tools 推荐
+钩子（配置驱动）。契约文档见 docs/ECOSYSTEM_INTEGRATION.md。
+下一里程碑：M6 Production Hardening（性能 / 安全 / 部署 / 备份 / 终审）。
 
 | 文档                                                             | 内容                                                                  |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- |

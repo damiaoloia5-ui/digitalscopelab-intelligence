@@ -5,6 +5,25 @@
 
 ## [Unreleased]
 
+### Added — M5 DigitalScope 生态融合（2026-09-07）
+
+- **Blog 关联契约** `GET /api/related?q=&limit=`（公开可缓存 300s）：
+  FULLTEXT 信号 + 实体匹配 → Blog 文章页「相关情报」区块（示例：AI Agent
+  开发实践 → AI Agent 趋势信号）。对端接入由 blog 仓按排期实施。
+- **Diagram 关联契约** `GET /api/graph/export`：实体图谱 nodes/edges JSON
+  （dsl-intelligence/graph-export@1）→ 技术架构图 / 产业链图数据源。
+- **DevPrompt 关联** `GET /api/devprompt/:id`（JSON / text / lang）：
+  新闻事件 → 开发提示词；由信号元数据模板化生成（非 AI 撰写，输出内
+  诚实声明）；Brief 详情页内嵌 DevPrompt 面板（zh/en 模板）。
+- **Tools 关联钩子**：CATEGORY_TOOLS 配置驱动，空配置 = 整区隐藏
+  （生态规则 12：未上线工具不出现假入口）。
+- **契约文档** `docs/ECOSYSTEM_INTEGRATION.md`：四契约的调用方式、
+  响应结构、对端仓接入建议与状态表（Information → Knowledge →
+  Development → Tools 链路）。
+- 单测：buildDevPrompt 双语模板（元数据完整 + 非 AI 声明）；
+  冒烟实测：related/graph export/devprompt 三契约与页面面板全部通过；
+  `pnpm verify` 退出码 0。
+
 ### Added — M4 Knowledge Graph（2026-09-07）
 
 - **EntityRelation 模型 + 迁移**（develops/uses/competes/based_on/related_to，
