@@ -30,6 +30,24 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
           </a>
           <a
             className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
+            href={localePath(locale, '/brief')}
+          >
+            {dict.nav.brief}
+          </a>
+          <a
+            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
+            href={localePath(locale, '/companies')}
+          >
+            {dict.nav.companies}
+          </a>
+          <a
+            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
+            href={localePath(locale, '/technologies')}
+          >
+            {dict.nav.technologies}
+          </a>
+          <a
+            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
             href={localePath(locale, '/methodology')}
           >
             {dict.nav.methodology}

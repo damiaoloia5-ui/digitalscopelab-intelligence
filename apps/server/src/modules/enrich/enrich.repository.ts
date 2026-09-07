@@ -21,6 +21,7 @@ export interface AnalysisRecordInput {
   tokensOut: number
   latencyMs: number
   status: 'OK' | 'RETRIED' | 'FAILED'
+  costUsd?: number
 }
 
 export interface EntityLink {

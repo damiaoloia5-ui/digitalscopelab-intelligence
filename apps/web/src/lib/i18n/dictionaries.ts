@@ -11,6 +11,9 @@ export const zhCN = {
   nav: {
     dashboard: '总览',
     signals: '信号流',
+    brief: '简报',
+    companies: '公司',
+    technologies: '技术',
     methodology: '方法论',
     search: '搜索',
     languageSwitch: 'English',
@@ -147,6 +150,42 @@ export const zhCN = {
     title: '页面不存在',
     body: '该地址没有对应的页面，可能已归档或从未存在。',
   },
+  briefList: {
+    title: '每日简报',
+    subtitle: 'Daily Brief——经编辑审核发布的每日科技情报',
+    empty: '暂无已发布简报',
+  },
+  daily: {
+    issuePrefix: '简报',
+    metricsArticles: '信号',
+    metricsClusters: '事件',
+    aiDraft: 'AI 起草',
+    humanSkeleton: '人工骨架',
+    sections: {
+      LEAD: '今日最大科技事件',
+      TOP_SIGNALS: 'Top Signals',
+      INDUSTRY_IMPACT: 'Industry Impact',
+      DEVELOPER_IMPACT: 'Developer Impact',
+      FUTURE_WATCH: 'Future Watch',
+      READING_LIST: '深读清单',
+    },
+    editorInsights: '编辑洞察（人工）',
+    back: '返回简报列表',
+    notPublished: '该日期的简报尚未发布',
+    latest: '最新简报',
+    view: '阅读全文',
+  },
+  insightKinds: {
+    EDITOR_NOTE: '编辑按语',
+    EXPERT_TAKE: '专家观点',
+    CORRECTION: '更正',
+  },
+  briefImpact: {
+    industry: '行业影响',
+    developer: '开发者影响',
+    futureWatch: '前瞻观察',
+    confidence: '置信度',
+  },
 }
 
 export type Dictionary = typeof zhCN
@@ -161,6 +200,9 @@ export const enUS: Dictionary = {
   nav: {
     dashboard: 'Overview',
     signals: 'Signal Feed',
+    brief: 'Brief',
+    companies: 'Companies',
+    technologies: 'Technologies',
     methodology: 'Methodology',
     search: 'Search',
     languageSwitch: '中文',
@@ -300,6 +342,42 @@ export const enUS: Dictionary = {
   notFound: {
     title: 'Page not found',
     body: 'No page lives at this address — it may have been archived or never existed.',
+  },
+  briefList: {
+    title: 'Daily Brief',
+    subtitle: 'Editor-reviewed daily tech intelligence briefings',
+    empty: 'No published briefs yet',
+  },
+  daily: {
+    issuePrefix: 'Daily Brief',
+    metricsArticles: 'signals',
+    metricsClusters: 'events',
+    aiDraft: 'AI drafted',
+    humanSkeleton: 'Human skeleton',
+    sections: {
+      LEAD: 'Today’s biggest tech event',
+      TOP_SIGNALS: 'Top Signals',
+      INDUSTRY_IMPACT: 'Industry Impact',
+      DEVELOPER_IMPACT: 'Developer Impact',
+      FUTURE_WATCH: 'Future Watch',
+      READING_LIST: 'Reading List',
+    },
+    editorInsights: 'Editor insights (human)',
+    back: 'Back to briefs',
+    notPublished: 'The brief for this date is not published yet',
+    latest: 'Latest brief',
+    view: 'Read full brief',
+  },
+  insightKinds: {
+    EDITOR_NOTE: 'Editor note',
+    EXPERT_TAKE: 'Expert take',
+    CORRECTION: 'Correction',
+  },
+  briefImpact: {
+    industry: 'Industry impact',
+    developer: 'Developer impact',
+    futureWatch: 'Future watch',
+    confidence: 'Confidence',
   },
 }
 

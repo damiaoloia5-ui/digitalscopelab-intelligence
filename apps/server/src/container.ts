@@ -2,7 +2,8 @@ import { TokenBudget } from './ai/budget'
 import { AiNotConfiguredError, createAiProvider, type AiProvider } from './ai/provider'
 import { getEnv } from './config/env'
 import { getPrisma } from './lib/prisma'
-import { AdminService } from './modules/admin/admin.service'
+import { AdminService, InsightService } from './modules/admin/admin.service'
+import { BriefService } from './modules/brief/brief.service'
 import { EnrichService } from './modules/enrich/enrich.service'
 import { PrismaEnrichRepository } from './modules/enrich/prisma-enrich.repository'
 import { IngestService, createDefaultFetchXml } from './modules/ingest/ingest.service'
@@ -20,6 +21,8 @@ export interface Container {
   ingest: IngestService
   enrich: EnrichService
   admin: AdminService
+  brief: BriefService
+  insights: InsightService
 }
 
 let container: Container | undefined
@@ -32,6 +35,7 @@ export function getContainer(): Container {
   const prisma = getPrisma()
 
   let provider: AiProvider
+  let aiConfigured = true
   try {
     provider = createAiProvider({
       baseUrl: env.AI_BASE_URL ?? '',
@@ -41,6 +45,7 @@ export function getContainer(): Container {
       maxOutputTokens: env.AI_MAX_OUTPUT_TOKENS,
     })
   } catch {
+    aiConfigured = false
     provider = new UnconfiguredAiProvider()
   }
 
@@ -66,8 +71,16 @@ export function getContainer(): Container {
         tokensUsedToday: () => enrichRepo.tokensUsedToday(new Date()),
       }),
       batchLimit: env.INGEST_ENRICH_BATCH,
+      costPer1kIn: env.AI_COST_PER_1K_IN,
+      costPer1kOut: env.AI_COST_PER_1K_OUT,
     }),
     admin: new AdminService(prisma),
+    brief: new BriefService(prisma, {
+      provider: aiConfigured ? provider : null,
+      webPublicUrl: env.WEB_PUBLIC_URL,
+      revalidateSecret: env.INTELLIGENCE_REVALIDATE_SECRET,
+    }),
+    insights: new InsightService(prisma),
   }
   return container
 }

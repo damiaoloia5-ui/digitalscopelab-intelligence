@@ -20,10 +20,15 @@ const EnvSchema = z.object({
   AI_DAILY_TOKEN_BUDGET: z.coerce.number().int().positive().default(200_000),
   AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),
   AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().default(1200),
+  // 成本费率（USD / 1K tokens；默认 0 = 只记 tokens 不折算金额）
+  AI_COST_PER_1K_IN: z.coerce.number().min(0).default(0),
+  AI_COST_PER_1K_OUT: z.coerce.number().min(0).default(0),
 
-  // Ingest 抓取
+  // Ingest 抓取 / 简报
   INGEST_FETCH_CRON: z.string().default('*/30 * * * *'),
   INGEST_ENRICH_CRON: z.string().default('*/15 * * * *'),
+  INGEST_BRIEF_CRON: z.string().default('0 5 * * *'),
+  WEB_PUBLIC_URL: z.string().url().default('http://127.0.0.1:3300'),
   INGEST_USER_AGENT: z.string().default('DigitalScopeIntelligenceBot/0.1'),
   INGEST_TIMEOUT_MS: z.coerce.number().int().default(15_000),
   INGEST_MAX_BYTES: z.coerce.number().int().default(2_000_000),

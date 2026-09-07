@@ -138,3 +138,48 @@ export const ModerateBodySchema = z.object({
   action: z.enum(['PUBLISH', 'REJECT', 'ARCHIVE']),
   reason: z.string().max(200).optional(),
 })
+
+export const InsightBodySchema = z.object({
+  targetType: z.enum(['ARTICLE', 'CATEGORY', 'BRIEF']),
+  targetId: z.number().int().positive(),
+  kind: z.enum(['EDITOR_NOTE', 'EXPERT_TAKE', 'CORRECTION']),
+  bodyMarkdown: z.string().min(4).max(4000),
+  authorName: z.string().min(1).max(64),
+  isVisible: z.boolean().default(true),
+})
+
+export const InsightPatchSchema = z.object({
+  bodyMarkdown: z.string().min(4).max(4000).optional(),
+  kind: z.enum(['EDITOR_NOTE', 'EXPERT_TAKE', 'CORRECTION']).optional(),
+  authorName: z.string().min(1).max(64).optional(),
+  isVisible: z.boolean().optional(),
+})
+
+/** Human Insight Layer 管理（M3 正式启用）：AI 与人工洞察严格分层。 */
+export class InsightService {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async list(targetType?: 'ARTICLE' | 'CATEGORY' | 'BRIEF', targetId?: number) {
+    return this.prisma.humanInsight.findMany({
+      where: {
+        ...(targetType ? { targetType } : {}),
+        ...(targetId ? { targetId } : {}),
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+    })
+  }
+
+  async create(input: z.infer<typeof InsightBodySchema>) {
+    return this.prisma.humanInsight.create({ data: input })
+  }
+
+  async update(id: number, input: z.infer<typeof InsightPatchSchema>) {
+    return this.prisma.humanInsight.update({ where: { id }, data: input })
+  }
+
+  async remove(id: number) {
+    await this.prisma.humanInsight.delete({ where: { id } })
+    return { ok: true }
+  }
+}

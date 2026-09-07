@@ -13,6 +13,11 @@ import {
   normalizeEntityName,
 } from '../../ai/prompts/entities'
 import {
+  IMPACT_PROMPT_VERSION,
+  ImpactOutputSchema,
+  buildImpactPrompt,
+} from '../../ai/prompts/impact'
+import {
   SUMMARY_PROMPT_VERSION,
   SummaryOutputSchema,
   buildSummaryPrompt,
@@ -31,6 +36,7 @@ export interface EnrichStats {
   aiNotConfigured: boolean
   tokensUsed: number
   tokenBudget: number
+  costUsdToday: number
 }
 
 export interface EnrichServiceDeps {
@@ -39,15 +45,18 @@ export interface EnrichServiceDeps {
   budget: TokenBudget
   batchLimit: number
   classifyConfidenceThreshold?: number
+  /** 成本费率（USD/1K tokens），写入 AiAnalysis.costUsd（默认 0=只记 tokens） */
+  costPer1kIn?: number
+  costPer1kOut?: number
   now?: () => Date
 }
 
 const CLASSIFY_MIN_CONFIDENCE = 0.6
 
 /**
- * ENRICH 阶段：CLASSIFY → ENTITIES → SUMMARY（全部走 AiProvider 抽象）。
- * 每次调用记录 AiAnalysis（模型/promptVersion/inputHash/tokens/延迟），
- * 同输入同版本不重复调用（成本护栏）；预算超限停批。
+ * ENRICH 阶段：CLASSIFY → ENTITIES → SUMMARY → IMPACT（全部走 AiProvider 抽象）。
+ * 每次调用记录 AiAnalysis（模型/promptVersion/inputHash/tokens/延迟/成本），
+ * 同输入同版本不重复调用（inputHash 缓存）；预算超限停批。
  */
 export class EnrichService {
   private readonly now: () => Date
@@ -66,6 +75,7 @@ export class EnrichService {
       aiNotConfigured: false,
       tokensUsed: 0,
       tokenBudget: this.deps.budget.limit,
+      costUsdToday: 0,
     }
 
     const categories = await this.deps.repo.listCategorySlugs()
@@ -106,7 +116,7 @@ export class EnrichService {
     const excerpt = truncateText(article.contentExtract ?? article.title, 3000)
     const inputHash = sha256Hex(`${article.title}\n${excerpt}`)
 
-    // 同输入短路（含三步各自的同版本检查）
+    // 同输入短路（各步骤同版本检查；inputHash 成本缓存）
     if (
       await this.deps.repo.hasOkAnalysis(article.id, 'CLASSIFY', CLASSIFY_PROMPT_VERSION, inputHash)
     ) {
@@ -135,6 +145,7 @@ export class EnrichService {
       tokensOut: classify.tokensOut,
       latencyMs: classify.latencyMs,
       status: classify.retried ? 'RETRIED' : 'OK',
+      costUsd: this.recordCost(stats, classify.tokensIn, classify.tokensOut),
     })
 
     const confidence = classify.data.category.confidence
@@ -158,6 +169,7 @@ export class EnrichService {
       tokensOut: entities.tokensOut,
       latencyMs: entities.latencyMs,
       status: entities.retried ? 'RETRIED' : 'OK',
+      costUsd: this.recordCost(stats, entities.tokensIn, entities.tokensOut),
     })
 
     // 3. SUMMARY（简体中文生成式摘要）
@@ -180,6 +192,29 @@ export class EnrichService {
       tokensOut: summary.tokensOut,
       latencyMs: summary.latencyMs,
       status: summary.retried ? 'RETRIED' : 'OK',
+      costUsd: this.recordCost(stats, summary.tokensIn, summary.tokensOut),
+    })
+
+    // 4. IMPACT（行业 / 开发者影响 + 前瞻——M3 正式接入）
+    const impactPrompt = buildImpactPrompt({
+      title: article.title,
+      excerpt,
+      sourceName: article.sourceName,
+    })
+    const impact = await provider.completeJson(impactPrompt, ImpactOutputSchema)
+    this.deps.budget.record(impact.tokensIn, impact.tokensOut)
+    await this.deps.repo.createAnalysis({
+      articleId: article.id,
+      kind: 'IMPACT',
+      model: impact.model,
+      promptVersion: IMPACT_PROMPT_VERSION,
+      inputHash,
+      output: impact.data,
+      tokensIn: impact.tokensIn,
+      tokensOut: impact.tokensOut,
+      latencyMs: impact.latencyMs,
+      status: impact.retried ? 'RETRIED' : 'OK',
+      costUsd: this.recordCost(stats, impact.tokensIn, impact.tokensOut),
     })
 
     await this.deps.repo.applyEnriched(article.id, {
@@ -194,5 +229,18 @@ export class EnrichService {
       })),
     })
     return true
+  }
+
+  private recordCost(stats: EnrichStats, tokensIn: number, tokensOut: number): number {
+    const cost = this.costOf(tokensIn, tokensOut)
+    stats.costUsdToday = Number((stats.costUsdToday + cost).toFixed(6))
+    return cost
+  }
+
+  private costOf(tokensIn: number, tokensOut: number): number {
+    const cost =
+      (tokensIn / 1000) * (this.deps.costPer1kIn ?? 0) +
+      (tokensOut / 1000) * (this.deps.costPer1kOut ?? 0)
+    return Number(cost.toFixed(6))
   }
 }

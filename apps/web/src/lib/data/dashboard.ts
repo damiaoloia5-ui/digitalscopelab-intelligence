@@ -139,23 +139,60 @@ export async function categorySignals(): Promise<CategorySignal[]> {
   })
 }
 
-/** Brief 详情的 Impact 数据：最新成功 SUMMARY_SHORT 分析的 keyPoints。 */
+/** Brief 详情的 Impact 数据：优先 IMPACT 分析，回退 SUMMARY keyPoints。 */
 export interface ImpactPoint {
   text: string
   confidence: number
 }
 
-export async function impactPointsForArticle(articleId: number): Promise<ImpactPoint[] | null> {
+export type ArticleImpact =
+  | {
+      source: 'IMPACT'
+      industry: string
+      developer: string
+      futureWatch: string
+      confidence: number
+    }
+  | { source: 'SUMMARY'; keyPoints: ImpactPoint[] }
+
+export async function impactForArticle(articleId: number): Promise<ArticleImpact | null> {
   const prisma: PrismaClient = getPrisma()
-  const analysis = await prisma.aiAnalysis.findFirst({
-    where: { articleId, kind: 'SUMMARY_SHORT', status: { in: ['OK', 'RETRIED'] } },
-    select: { output: true, model: true, createdAt: true },
+
+  const impact = await prisma.aiAnalysis.findFirst({
+    where: { articleId, kind: 'IMPACT', status: { in: ['OK', 'RETRIED'] } },
     orderBy: { createdAt: 'desc' },
   })
-  if (!analysis) return null
-  const output = analysis.output as { keyPoints?: unknown }
-  if (!Array.isArray(output.keyPoints)) return []
-  const points: ImpactPoint[] = []
+  if (impact) {
+    const output = impact.output as {
+      industry?: unknown
+      developer?: unknown
+      futureWatch?: unknown
+      confidence?: unknown
+    }
+    if (
+      typeof output.industry === 'string' &&
+      typeof output.developer === 'string' &&
+      typeof output.futureWatch === 'string' &&
+      typeof output.confidence === 'number'
+    ) {
+      return {
+        source: 'IMPACT',
+        industry: output.industry,
+        developer: output.developer,
+        futureWatch: output.futureWatch,
+        confidence: output.confidence,
+      }
+    }
+  }
+
+  const summary = await prisma.aiAnalysis.findFirst({
+    where: { articleId, kind: 'SUMMARY_SHORT', status: { in: ['OK', 'RETRIED'] } },
+    orderBy: { createdAt: 'desc' },
+  })
+  if (!summary) return null
+  const output = summary.output as { keyPoints?: unknown }
+  if (!Array.isArray(output.keyPoints)) return { source: 'SUMMARY', keyPoints: [] }
+  const keyPoints: ImpactPoint[] = []
   for (const raw of output.keyPoints) {
     if (
       raw &&
@@ -163,11 +200,11 @@ export async function impactPointsForArticle(articleId: number): Promise<ImpactP
       typeof (raw as { text?: unknown }).text === 'string' &&
       typeof (raw as { confidence?: unknown }).confidence === 'number'
     ) {
-      points.push({
+      keyPoints.push({
         text: (raw as { text: string }).text,
         confidence: (raw as { confidence: number }).confidence,
       })
     }
   }
-  return points
+  return { source: 'SUMMARY', keyPoints }
 }

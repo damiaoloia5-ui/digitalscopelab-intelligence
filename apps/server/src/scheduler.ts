@@ -16,8 +16,16 @@ export function startScheduler(): void {
   const enrichTask = cron.schedule(env.INGEST_ENRICH_CRON, () => {
     void withIngestJob('ENRICH', 'cron', () => container.enrich.run()).catch(() => {})
   })
-  tasks.push(fetchTask, enrichTask)
-  logger.info({ fetch: env.INGEST_FETCH_CRON, enrich: env.INGEST_ENRICH_CRON }, 'scheduler started')
+  const briefTask = cron.schedule(env.INGEST_BRIEF_CRON, () => {
+    void withIngestJob('BRIEF', 'cron', () => container.brief.generateDraft(new Date())).catch(
+      () => {},
+    )
+  })
+  tasks.push(fetchTask, enrichTask, briefTask)
+  logger.info(
+    { fetch: env.INGEST_FETCH_CRON, enrich: env.INGEST_ENRICH_CRON, brief: env.INGEST_BRIEF_CRON },
+    'scheduler started',
+  )
 }
 
 export function stopScheduler(): void {

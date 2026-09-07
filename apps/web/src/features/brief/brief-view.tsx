@@ -1,19 +1,28 @@
 import { notFound } from 'next/navigation'
-import { AiBadge, CategoryChip, EntityChip, SourceBadge, TagChip } from '@/components/badges'
+import {
+  AiBadge,
+  CategoryChip,
+  EditorBadge,
+  EntityChip,
+  SourceBadge,
+  TagChip,
+} from '@/components/badges'
 import { EmptyState, SectionHeader } from '@/components/section-header'
 import { SignalRow } from '@/components/signal-row'
 import { getBriefById, listClusterMates } from '@/lib/data/articles'
+import { articleInsights, type InsightItem } from '@/lib/data/briefs'
+import { impactForArticle, type ArticleImpact } from '@/lib/data/dashboard'
 import { entitiesForArticle, type EntityRef } from '@/lib/data/entities'
-import { impactPointsForArticle, type ImpactPoint } from '@/lib/data/dashboard'
 import { formatDateTime } from '@/lib/format'
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 import { localePath } from '@/lib/i18n/routing'
+import { Markdown } from '@/lib/markdown'
 import { safe } from '@/lib/prisma'
 
 /**
- * Intelligence Brief 详情：来源 / AI 摘要 / 影响分析 / 实体关联 / 原文链接。
- * 摘要与影响分析缺失时呈现诚实空态（不伪造 AI 内容）。
+ * Intelligence Brief 详情：来源 / AI 摘要 / 影响分析 / 实体关联 / 原文链接
+ * + 人工洞察（EditorBadge，与 AI 内容分层标注）。
  */
 export async function BriefView({
   id,
@@ -27,13 +36,14 @@ export async function BriefView({
   const brief = await safe(() => getBriefById(id), null)
   if (!brief) notFound()
 
-  const [clusterMates, entities, impact] = await Promise.all([
+  const [clusterMates, entities, impact, insights] = await Promise.all([
     safe(
       () => (brief.clusterKey ? listClusterMates(brief.clusterKey, brief.id) : Promise.resolve([])),
       [] as Awaited<ReturnType<typeof listClusterMates>>,
     ),
     safe<EntityRef[]>(() => entitiesForArticle(brief.id), []),
-    safe<ImpactPoint[] | null>(() => impactPointsForArticle(brief.id), null),
+    safe<ArticleImpact | null>(() => impactForArticle(brief.id), null),
+    safe<InsightItem[]>(() => articleInsights(brief.id), []),
   ])
 
   const categoryName = locale === 'zh-CN' ? brief.category?.nameZh : brief.category?.nameEn
@@ -87,9 +97,32 @@ export async function BriefView({
       {/* 影响分析 */}
       <section className="mt-6">
         <SectionHeader kicker="IMPACT" title={dict.brief.impactTitle} />
-        {impact && impact.length > 0 ? (
+        {impact?.source === 'IMPACT' ? (
+          <div className="space-y-3">
+            {[
+              { label: dict.briefImpact.industry, text: impact.industry },
+              { label: dict.briefImpact.developer, text: impact.developer },
+              { label: dict.briefImpact.futureWatch, text: impact.futureWatch },
+            ].map((block) => (
+              <div key={block.label} className="rounded border border-line bg-bg-raised p-4">
+                <div className="flex items-center justify-between">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-text-faint">
+                    {block.label}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[10px] text-text-faint">
+                      {dict.briefImpact.confidence} {(impact.confidence * 100).toFixed(0)}%
+                    </span>
+                    <AiBadge label={dict.common.aiGenerated} />
+                  </div>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-text-primary">{block.text}</p>
+              </div>
+            ))}
+          </div>
+        ) : impact?.source === 'SUMMARY' && impact.keyPoints.length > 0 ? (
           <ul className="space-y-3">
-            {impact.map((point, index) => (
+            {impact.keyPoints.map((point, index) => (
               <li
                 key={index}
                 className="flex items-start gap-3 rounded border border-line bg-bg-raised p-4"
@@ -98,7 +131,7 @@ export async function BriefView({
                 <div className="flex-1">
                   <p className="text-sm leading-relaxed text-text-primary">{point.text}</p>
                   <p className="mt-1.5 font-mono text-[10px] text-text-faint">
-                    {dict.brief.impactConfidence} {(point.confidence * 100).toFixed(0)}%
+                    {dict.briefImpact.confidence} {(point.confidence * 100).toFixed(0)}%
                   </p>
                 </div>
               </li>
@@ -108,6 +141,31 @@ export async function BriefView({
           <EmptyState title={dict.brief.impactPendingTitle} body={dict.brief.impactPendingBody} />
         )}
       </section>
+
+      {/* 人工洞察（Human Insight Layer：EditorBadge 与 AI 内容分层） */}
+      {insights.length > 0 && (
+        <section className="mt-8">
+          <SectionHeader kicker="HUMAN INSIGHT" title={dict.daily.editorInsights} />
+          <div className="space-y-3">
+            {insights.map((insight) => (
+              <div
+                key={insight.id}
+                className="rounded border border-signal-neutral/30 bg-signal-neutral/5 p-4"
+              >
+                <div className="flex items-center gap-2">
+                  <EditorBadge label={dict.insightKinds[insight.kind]} />
+                  <span className="font-mono text-[10px] text-text-faint">
+                    {insight.authorName}
+                  </span>
+                </div>
+                <div className="mt-2">
+                  <Markdown content={insight.bodyMarkdown} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 实体关联 */}
       <section className="mt-8">

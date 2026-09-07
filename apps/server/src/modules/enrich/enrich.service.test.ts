@@ -3,6 +3,7 @@ import { TokenBudget } from '../../ai/budget'
 import { FakeAiProvider } from '../../ai/fake.provider'
 import { CLASSIFY_PROMPT_VERSION } from '../../ai/prompts/classify'
 import { ENTITIES_PROMPT_VERSION } from '../../ai/prompts/entities'
+import { IMPACT_PROMPT_VERSION } from '../../ai/prompts/impact'
 import { SUMMARY_PROMPT_VERSION } from '../../ai/prompts/summary'
 import type {
   AnalysisRecordInput,
@@ -95,12 +96,17 @@ function makeFakeProvider() {
     if (req.user.includes('"task":"classify"') || req.user.includes('"task": "classify"')) {
       return { category: { slug: 'ai', confidence: 0.92 }, tags: ['llm'], language: 'en' }
     }
-    if (
-      req.user.includes('"task":"extract-entities"') ||
-      req.user.includes('"task": "extract-entities"')
-    ) {
+    if (req.user.includes('extract-entities')) {
       return {
         entities: [{ name: 'OpenAI', type: 'COMPANY' as const, relevance: 0.9 }],
+      }
+    }
+    if (req.user.includes('impact-analysis')) {
+      return {
+        industry: '这一进展将加剧行业竞争并压缩跟进者的窗口期。',
+        developer: '开发者可关注新接口与迁移成本，评估现有栈的适配路径。',
+        futureWatch: '观察后续定价与开源动向。',
+        confidence: 0.8,
       }
     }
     return {
@@ -142,6 +148,7 @@ describe('EnrichService.run', () => {
       [
         `CLASSIFY@${CLASSIFY_PROMPT_VERSION}`,
         `ENTITIES@${ENTITIES_PROMPT_VERSION}`,
+        `IMPACT@${IMPACT_PROMPT_VERSION}`,
         `SUMMARY_SHORT@${SUMMARY_PROMPT_VERSION}`,
       ].sort(),
     )
@@ -158,7 +165,7 @@ describe('EnrichService.run', () => {
     repo.articles = [makeArticle(1)]
     const stats2 = await service.run()
     expect(stats2.skippedUnchanged).toBe(1)
-    expect(provider.calls.length).toBe(3) // 仅首轮 3 次调用
+    expect(provider.calls.length).toBe(4) // 仅首轮 4 次调用（classify/entities/summary/impact）
   })
 
   it('预算耗尽即停批（budgetStopped）', async () => {
@@ -178,6 +185,13 @@ describe('EnrichService.run', () => {
         return { category: { slug: 'ai', confidence: 0.2 }, tags: [], language: 'en' }
       }
       if (req.user.includes('extract-entities')) return { entities: [] }
+      if (req.user.includes('impact-analysis'))
+        return {
+          industry: '行业影响的测试描述内容，长度满足校验要求。',
+          developer: '开发者影响的测试描述内容，长度满足校验要求。',
+          futureWatch: '观察后续进展。',
+          confidence: 0.5,
+        }
       return { summary: '这是一段足够长的中文测试摘要内容，用于低置信度分支验证。', keyPoints: [] }
     })
     await makeService(repo, lowConfidence).run()

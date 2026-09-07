@@ -72,6 +72,7 @@ export class PrismaEnrichRepository implements EnrichRepository {
         tokensOut: record.tokensOut,
         latencyMs: record.latencyMs,
         status: record.status,
+        ...(record.costUsd !== undefined ? { costUsd: record.costUsd } : {}),
       },
     })
   }

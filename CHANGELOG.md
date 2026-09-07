@@ -5,6 +5,40 @@
 
 ## [Unreleased]
 
+### Added — M3 Intelligence Engine（2026-09-07）
+
+- **AI Enrichment 四步正式接入**：CLASSIFY → ENTITIES → SUMMARY → **IMPACT**
+  （新增影响分析：行业影响 / 开发者影响 / 前瞻观察 + 置信度，简体中文，
+  AiAnalysis kind=IMPACT，AiProvider 抽象不变，仍不绑定供应商）。
+- **AI 成本控制完备**：inputHash 同输入短路（缓存）、AiAnalysis 全量
+  tokens/latency 记录、**costUsd 成本落库**（AI_COST_PER_1K_IN/OUT 费率
+  env，默认 0 只记 tokens）、EnrichStats.costUsdToday 批次累计、
+  Provider ≤2 重试 + 4xx 快速失败（M1 已备）。
+- **Daily Brief 全链路**：事件聚类（当日 PUBLISHED 聚簇）→ AI Draft
+  （provider 可用时起草；不可用时输出真实数据骨架 + 人工撰写区，不伪造
+  AI 文案）→ Admin 审核（list/generate/get/patch/publish/unpublish，
+  token 守卫）→ Publish（HMAC webhook → web /api/revalidate ISR 失效）。
+  内容五段结构对齐任务书：LEAD 今日最大科技事件 / TOP_SIGNALS /
+  INDUSTRY_IMPACT / DEVELOPER_IMPACT / FUTURE_WATCH（BriefSectionKind
+  迁移替换）。
+- **Human Insight Layer 正式启用**：HumanInsight CRUD admin 端点
+  （ARTICLE/BRIEF/CATEGORY × EDITOR_NOTE/EXPERT_TAKE/CORRECTION）；
+  web 端 EditorBadge（琥珀描边）与 AIBadge（电蓝）视觉对偶——简报级
+  按语 + 简报洞察区 + 文章 Brief 详情洞察区全部落地。
+- **web**：/brief 列表页 + /brief/[date] 详情页（zh/en 镜像，ISR 300s）、
+  Dashboard 最新简报卡、受限 Markdown 渲染器（段落/列表/bold/链接，
+  链接仅 http(s)，无 HTML 注入面）、/api/revalidate（HMAC+时间窗校验，
+  有效 200 / 篡改 401 实测）、Brief 详情 Impact 面板升级（IMPACT 三块
+  优先，SUMMARY keyPoints 回退）、导航新增简报入口。
+- **迁移** `m3_impact_brief_kinds`：AiAnalysisKind+IMPACT；BriefSectionKind
+  五段结构（dev/test 库均已应用）。
+- **调度**：BRIEF cron（INGEST_BRIEF_CRON 默认 0 5 * * *，流水线开关门控）。
+- **端到端实测**（开发库真实数据）：2026-09-06 简报生成（8 聚簇→5 段）→
+  编辑按语 → 简报级 + 文章级人工洞察 → 发布（webhook 通知）→
+  /brief 页面渲染五段 + EditorBadge；revalidate 签名链 有效 200/坏签名 401。
+- 测试新增：composer 骨架（含空日 LEAD 占位）、HMAC 签名/过期、
+  ImpactOutputSchema、FakeProvider IMPACT 分支；`pnpm verify` 退出码 0。
+
 ### Added — M2 Web 主体（2026-09-07）
 
 - **页面定位升级为 Intelligence Brief**（所有者要求 #3）：文章即简报、

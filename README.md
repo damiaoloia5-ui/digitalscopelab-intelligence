@@ -7,14 +7,13 @@
 
 ## 当前状态
 
-**M2 Web 主体已完成（2026-09-07）**——Intelligence Brief 定位落地：
-Dashboard（终端式信号总览 + 聚簇事件 + Impact/实体栏）、Signal Feed、
-Brief 详情（来源 / AI 摘要 / 影响分析 / 实体关联 / 原文）、分类页、
-标签页、FULLTEXT 搜索（信号 + 实体分组，趋势组 M3）、双语路由树
-（(zh) + /en，hreflang/canonical）。web 只读直连（dsl_int_web），
-`pnpm verify` 全绿，16 路由冒烟通过。
-**真实 AI 富化待所有者提供 OpenAI 兼容端点后即可启用**（仅 env 变更）。
-下一里程碑：M3 Daily Brief 生成链 + DSTI 趋势评分。
+**M3 Intelligence Engine 已完成（2026-09-07）**——AI 富化四步（含影响分析）、
+成本落库、Daily Brief 全链路（聚簇→起草→审核→发布→ISR 失效）、
+Human Insight Layer 正式启用（EditorBadge/AIBadge 分层标注）。
+`pnpm verify` 全绿；开发库真实数据简报全链路实测通过。
+**真实 AI 富化待所有者提供 OpenAI 兼容端点**（AI_BASE_URL / AI_API_KEY / AI_MODEL）。
+下一里程碑：M4 Knowledge Graph（Entity 升级 / Company & Technology Radar /
+EntityRelation 知识图谱）。
 
 | 文档                                                             | 内容                                                                  |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- |

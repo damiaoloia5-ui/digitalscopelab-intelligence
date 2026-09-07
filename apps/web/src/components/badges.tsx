@@ -55,6 +55,16 @@ export function AiBadge({ label }: { label: string }) {
   )
 }
 
+/** 人工洞察标识（Human Insight Layer）：与 AIBadge 视觉对偶——琥珀描边 */
+export function EditorBadge({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-sm border border-signal-neutral/50 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-signal-neutral">
+      <span aria-hidden>✎</span>
+      {label}
+    </span>
+  )
+}
+
 const ENTITY_TYPE_LABEL: Record<string, string> = {
   COMPANY: 'CO',
   PERSON: 'PS',

@@ -5,6 +5,7 @@ import { SignalStatCard } from '@/components/signal-stat-card'
 import { SignalRow } from '@/components/signal-row'
 import { TickerStrip } from '@/components/ticker-strip'
 import { hotTags, listRecentSignals } from '@/lib/data/articles'
+import { latestPublishedBrief, type BriefListItem } from '@/lib/data/briefs'
 import { categorySignals, dashboardStats, topEventClusters } from '@/lib/data/dashboard'
 import type { SignalListItem } from '@/lib/data/articles'
 import type { DashboardStats, EventCluster } from '@/lib/data/dashboard'
@@ -21,7 +22,7 @@ import { TagChip } from '@/components/badges'
  * 非新闻门户布局：数据先行、聚簇优先、AI 分层标注、诚实空态。
  */
 export async function DashboardView({ locale, dict }: { locale: Locale; dict: Dictionary }) {
-  const [stats, signals, events, entities, feed, tags] = await Promise.all([
+  const [stats, signals, events, entities, feed, tags, latestBrief] = await Promise.all([
     safe<DashboardStats>(dashboardStats, {
       published24h: 0,
       activeCategories24h: 0,
@@ -33,6 +34,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
     safe<Array<EntityRef & { articleCount: number }>>(() => topEntities(7, 10), []),
     safe<SignalListItem[]>(() => listRecentSignals(8), []),
     safe(() => hotTags(10), [] as Awaited<ReturnType<typeof hotTags>>),
+    safe<BriefListItem | null>(latestPublishedBrief, null),
   ])
 
   const hasEntities = entities.length > 0
@@ -132,8 +134,21 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
             </div>
           </section>
 
-          {/* 分析侧栏：Impact 待启用 + 实体关联 */}
+          {/* 分析侧栏：最新简报 + Impact + 实体关联 */}
           <aside className="space-y-6">
+            {latestBrief && (
+              <a
+                href={localePath(locale, `/brief/${latestBrief.briefDate}`)}
+                className="block rounded border border-accent/30 bg-accent/5 p-5 transition-colors hover:border-accent/60"
+              >
+                <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+                  {dict.daily.latest}
+                </p>
+                <p className="mt-2 font-mono text-sm text-accent">{latestBrief.briefDate}</p>
+                <p className="mt-1 text-xs text-text-secondary">{dict.daily.view} →</p>
+              </a>
+            )}
+
             <section className="rounded border border-line bg-bg-raised p-5">
               <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
                 {dict.dashboard.impactTitle}
