@@ -5,6 +5,24 @@
 
 ## [Unreleased]
 
+### Added — M4 Knowledge Graph（2026-09-07）
+
+- **EntityRelation 模型 + 迁移**（develops/uses/competes/based_on/related_to，
+  唯一约束三元组、置信度与证据文章外键、SEED/AI 来源标记；dev/test 库已应用）。
+- **知识网络种子**（幂等）：19 实体（7 优先公司 OpenAI/Anthropic/Google/
+  Microsoft/NVIDIA/Apple/Tesla + Transformer/LLM/GPT/CUDA/RAG/AI Agent/
+  Diffusion/RLHF + ChatGPT/Claude/Gemini + DeepMind）+ 24 条基础关系
+  （如 OpenAI—develops→GPT—based_on→Transformer—related_to→LLM 链路）。
+  normalizedName 消歧键与 AI 实体抽取 upsert 对齐——AI 命中即自动挂网。
+- **Company Radar /companies**：公司卡列表（简介 + 关联信号数排序）+
+  详情页（简介 / 月度时间线 / 关联实体（关系方向 + 类型标签）/ 关联信号）。
+- **Technology Radar /technologies**：与公司雷达同构（技术演进视图）。
+- **Knowledge Graph /graph**：实体关系边表视图（zh/en 关系动词本地化；
+  Trend Map 可视化为 Phase 2 演进）。
+- 全部页面 zh/en 镜像 + ISR 300s + hreflang；词典 radar 命名空间双语。
+- 冒烟：8 路由全 200，OpenAI 详情渲染关系链（GPT/ChatGPT/RLHF），
+  图谱页中英文关系动词正确；`pnpm verify` 退出码 0。
+
 ### Added — M3 Intelligence Engine（2026-09-07）
 
 - **AI Enrichment 四步正式接入**：CLASSIFY → ENTITIES → SUMMARY → **IMPACT**

@@ -186,6 +186,28 @@ export const zhCN = {
     futureWatch: '前瞻观察',
     confidence: '置信度',
   },
+  radar: {
+    companiesTitle: 'Company Radar',
+    companiesSubtitle: '重点公司情报视图：简介、最新事件与技术方向',
+    technologiesTitle: 'Technology Radar',
+    technologiesSubtitle: '技术演进视图：相关新闻、相关公司与趋势变化',
+    empty: '实体数据积累中（AI 实体抽取待启用）',
+    noSignals: '暂无关联信号',
+    noRelations: '暂无图谱关系',
+    timeline: '时间线',
+    relatedEntities: '关联实体',
+    relatedArticles: '关联信号',
+    graphTitle: 'Knowledge Graph',
+    graphSubtitle: '实体关系网络：公司 · 技术 · 产品的基础关系',
+    graphEmpty: '图谱关系积累中',
+    kinds: {
+      develops: '研发',
+      uses: '使用',
+      competes: '竞争',
+      based_on: '基于',
+      related_to: '关联',
+    },
+  },
 }
 
 export type Dictionary = typeof zhCN
@@ -378,6 +400,29 @@ export const enUS: Dictionary = {
     developer: 'Developer impact',
     futureWatch: 'Future watch',
     confidence: 'Confidence',
+  },
+  radar: {
+    companiesTitle: 'Company Radar',
+    companiesSubtitle:
+      'Intelligence view of key companies: profile, latest events, tech directions',
+    technologiesTitle: 'Technology Radar',
+    technologiesSubtitle: 'Technology evolution: related news, companies and trend shifts',
+    empty: 'Entity data accumulating (AI entity extraction pending)',
+    noSignals: 'No related signals yet',
+    noRelations: 'No graph relations yet',
+    timeline: 'Timeline',
+    relatedEntities: 'Related entities',
+    relatedArticles: 'Related signals',
+    graphTitle: 'Knowledge Graph',
+    graphSubtitle: 'Entity relation network: companies, technologies, products',
+    graphEmpty: 'Graph relations accumulating',
+    kinds: {
+      develops: 'develops',
+      uses: 'uses',
+      competes: 'competes',
+      based_on: 'based on',
+      related_to: 'related to',
+    },
   },
 }
 

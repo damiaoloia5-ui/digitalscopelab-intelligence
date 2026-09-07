@@ -7,13 +7,11 @@
 
 ## 当前状态
 
-**M3 Intelligence Engine 已完成（2026-09-07）**——AI 富化四步（含影响分析）、
-成本落库、Daily Brief 全链路（聚簇→起草→审核→发布→ISR 失效）、
-Human Insight Layer 正式启用（EditorBadge/AIBadge 分层标注）。
-`pnpm verify` 全绿；开发库真实数据简报全链路实测通过。
-**真实 AI 富化待所有者提供 OpenAI 兼容端点**（AI_BASE_URL / AI_API_KEY / AI_MODEL）。
-下一里程碑：M4 Knowledge Graph（Entity 升级 / Company & Technology Radar /
-EntityRelation 知识图谱）。
+**M4 Knowledge Graph 已完成（2026-09-07）**——EntityRelation 迁移 + 19 实体
+24 关系种子网络；Company Radar（/companies）、Technology Radar
+（/technologies）、Knowledge Graph（/graph）全部上线（zh/en）。
+实体消歧键与 AI 抽取对齐，AI 富化启用后图谱自动生长。
+下一里程碑：M5 DigitalScope 生态融合（Blog/Diagram/DevPrompt/Tools 关联）。
 
 | 文档                                                             | 内容                                                                  |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- |

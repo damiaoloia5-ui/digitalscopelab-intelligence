@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "postinstall": "prisma generate",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed:entities": "tsx prisma/seed-entities.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

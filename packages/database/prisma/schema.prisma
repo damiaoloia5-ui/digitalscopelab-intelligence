@@ -230,6 +230,8 @@ model Entity {
   description     String?          @db.VarChar(300)
   createdAt       DateTime         @default(now())
   articleEntities ArticleEntity[]
+  relationsFrom   EntityRelation[] @relation("FromRelation")
+  relationsTo     EntityRelation[] @relation("ToRelation")
 
   @@index([type])
 }
@@ -332,4 +334,30 @@ model HumanInsight {
 
   @@index([targetType, targetId])
   @@index([kind, isVisible])
+}
+
+// M4 Knowledge Graph：实体关系（develops/uses/competes/based_on/related_to）
+// 证据可回溯（evidenceArticleId 可空）；confidence 供运营审核参考。
+model EntityRelation {
+  id                Int      @id @default(autoincrement())
+  fromEntityId      Int
+  fromEntity        Entity   @relation("FromRelation", fields: [fromEntityId], references: [id], onDelete: Cascade)
+  toEntityId        Int
+  toEntity          Entity   @relation("ToRelation", fields: [toEntityId], references: [id], onDelete: Cascade)
+  kind              RelationKind
+  confidence        Float    @default(1)
+  source            String   @default("SEED") @db.VarChar(16)
+  evidenceArticleId Int?
+  createdAt         DateTime @default(now())
+
+  @@unique([fromEntityId, toEntityId, kind])
+  @@index([toEntityId])
+}
+
+enum RelationKind {
+  develops
+  uses
+  competes
+  based_on
+  related_to
 }
