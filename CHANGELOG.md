@@ -5,6 +5,46 @@
 
 ## [Unreleased]
 
+### Added — M1 数据与流水线（2026-09-07）
+
+- **数据库落地**（packages/database）：全量 14 表 schema（Source/Category/Tag/
+  Article/ArticleTag/AiAnalysis/Entity/ArticleEntity/DailyBrief/
+  DailyBriefSection/TrendSnapshot/TopicTrend/IngestJob/HumanInsight），
+  含 Source.reliabilityScore 可靠性评分预留（所有者要求 #5）；
+  迁移 `20260906234007_init`（FULLTEXT ngram 双索引由迁移 SQL 手工追加）；
+  幂等 seed（10 分类 + 第一批 5 个真实信源：OpenAI News / Ars Technica /
+  MIT Technology Review / TechCrunch / Google Research——后者在当前网络
+  不可达，守卫标记 FAILED 不阻塞他源）。
+- **SSRF 抓取守卫**（lib/fetch-guard）：仅 http/https + 80/443；DNS 解析后
+  拒绝环回/私网/保留/链路本地地址（v4+v6）；重定向手动跟随逐跳校验；
+  超时 + 响应体上限（Mimosa 约束全项落地）。
+- **ingest 流水线**：RSS 2.0 / Atom 解析（fast-xml-parser）→ 归一化
+  （实体解码 / 正文转纯文本）→ 去重（URL 归一 + SHA-256 精确去重 +
+  词元 Jaccard 近重复判定；dedup 严格先于 AI 调用——所有者要求 #4）
+  → 落库 INGESTED；源级 interval 门控与 lastStatus 观测。
+- **AI Provider 抽象**（所有者要求 #2）：`AiProvider` 接口 + OpenAI 兼容
+  实现（chat/completions + json_object + zod 校验 + ≤2 重试 + 4xx 快速失败）
+  - FakeProvider（测试替身）；版本化 prompts（classify/entities/summary，
+    摘要为简体中文生成式要点）；TokenBudget 日预算护栏；AiAnalysis 全量
+    可审计落库（模型/promptVersion/inputHash/tokens/延迟/状态）。
+- **enrich 服务**：CLASSIFY → ENTITIES → SUMMARY_SHORT 编排；同输入同版本
+  幂等短路；低置信度回退源默认分类；实体 upsert（normalizedName 消歧键，
+  知识图谱预留）；无 AI 配置时诚实降级（aiNotConfigured，不伪造结果）。
+- **jobs 运行器 + 调度**：IngestJob RUNNING 幂等锁（30 分钟陈旧回收）+
+  SUCCEEDED/FAILED 统计落库；node-cron 双任务（流水线总开关门控）。
+- **admin 最小面**（M4 由 platform 代理接入 DigitalScope Admin）：
+  X-Service-Token（timing-safe）守卫下的审核队列 / moderate（发布·拒绝·
+  归档，状态机纯函数校验）/ jobs 列表与手动触发 / overview；
+  响应字段级白名单（contentExtract 永不外显——版权红线）。
+- **测试**：62 例单测（fixtures：RSS/Atom 样本、内存仓储、FakeProvider、
+  注入式 fetch/resolver）+ DB 门控集成测试（DSL_TEST_DATABASE_URL 存在时
+  运行真实 MySQL 全链路：fetch→enrich→审核→发布；CI 无 Key 无库全绿）。
+- **端到端实测**（开发库）：真实抓取 4 源 65 条入库 INGESTED；间隔门控
+  幂等；ENRICH 无 Key 诚实降级；INGESTED→PUBLISH 被状态机拦截；
+  无 token 401。
+- 构建修正：@prisma/client 改为 server 直接依赖 + tsup external（生态
+  api-server 同款；修复 ESM 打包动态 require 崩溃）。
+
 ### Added — M0 脚手架（2026-09-07）
 
 - **pnpm monorepo**（pnpm@11.25.0 / Node ≥20，对齐 platform）：根

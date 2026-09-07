@@ -1,0 +1,123 @@
+import { FetchGuardError, safeFetchText } from '../../lib/fetch-guard'
+import { logger } from '../../lib/logger'
+import { isNearDuplicateTitle, clusterKeyOf, urlHashOf } from './dedup'
+import type { IngestRepository } from './ingest.repository'
+import { parseFeed } from './normalize'
+
+export interface FetchStats {
+  sourcesDue: number
+  sourcesFetched: number
+  itemsSeen: number
+  created: number
+  duplicated: number
+  nearDuplicated: number
+  sourcesFailed: number
+}
+
+export interface IngestServiceDeps {
+  repo: IngestRepository
+  /** 抓取函数可注入（测试用 fixtures；生产为 safeFetchText） */
+  fetchXml: (url: string) => Promise<string>
+  fetchOptions: { timeoutMs: number; maxBytes: number; userAgent: string }
+  now?: () => Date
+  /** 近似重复的回看窗口（小时） */
+  nearDupWindowHours?: number
+}
+
+/**
+ * FETCH 阶段：抓取 → 归一化 → 去重（urlHash 精确 + 标题 SimHash 近聚簇）
+ * → 落库 INGESTED。dedup 严格先于任何 AI 调用（所有者要求 #4：避免重复成本）。
+ */
+export class IngestService {
+  private readonly now: () => Date
+
+  constructor(private readonly deps: IngestServiceDeps) {
+    this.now = deps.now ?? (() => new Date())
+  }
+
+  async runFetch(): Promise<FetchStats> {
+    const stats: FetchStats = {
+      sourcesDue: 0,
+      sourcesFetched: 0,
+      itemsSeen: 0,
+      created: 0,
+      duplicated: 0,
+      nearDuplicated: 0,
+      sourcesFailed: 0,
+    }
+
+    const sources = await this.deps.repo.listDueSources(this.now())
+    stats.sourcesDue = sources.length
+    const recentTitles = await this.deps.repo.listRecentTitles(
+      this.deps.nearDupWindowHours ?? 48,
+      this.now(),
+    )
+
+    for (const source of sources) {
+      try {
+        const xml = await this.deps.fetchXml(source.feedUrl)
+        const items = parseFeed(xml, this.now()).slice(0, source.maxItems)
+        stats.sourcesFetched += 1
+        stats.itemsSeen += items.length
+
+        let failures = 0
+        for (const item of items) {
+          try {
+            const urlHash = urlHashOf(item.url)
+            const existingId = await this.deps.repo.findArticleIdByUrlHash(urlHash)
+            if (existingId !== null) {
+              stats.duplicated += 1
+              continue
+            }
+            const nearDup = recentTitles.find((r) => isNearDuplicateTitle(r.title, item.title))
+            if (nearDup) {
+              stats.nearDuplicated += 1
+              continue // 同事件多源：先跳过（聚簇展示消费 clusterKey；重复入库留给运营策略）
+            }
+            const clusterKey = clusterKeyOf(item.title)
+            await this.deps.repo.createArticle({
+              sourceId: source.id,
+              url: item.url,
+              urlHash,
+              clusterKey,
+              title: item.title,
+              language: source.language,
+              author: item.author,
+              publishedAt: item.publishedAt,
+              categoryId: source.defaultCategoryId,
+              contentExtract: item.contentText,
+              topImageUrl: item.topImageUrl,
+            })
+            recentTitles.push({ id: -1, title: item.title, clusterKey })
+            stats.created += 1
+          } catch (err) {
+            failures += 1
+            logger.warn({ err, source: source.code, url: item.url }, 'ingest: item failed')
+          }
+        }
+        await this.deps.repo.updateSourceFetchStatus(
+          source.id,
+          failures === 0 ? 'OK' : failures < items.length ? 'PARTIAL' : 'FAILED',
+          this.now(),
+        )
+      } catch (err) {
+        stats.sourcesFailed += 1
+        const code = err instanceof FetchGuardError ? err.code : 'ERROR'
+        logger.warn({ err, source: source.code, code }, 'ingest: source failed')
+        await this.deps.repo
+          .updateSourceFetchStatus(source.id, 'FAILED', this.now())
+          .catch(() => {})
+      }
+    }
+    return stats
+  }
+}
+
+/** 生产装配：守卫式抓取 */
+export function createDefaultFetchXml(options: {
+  timeoutMs: number
+  maxBytes: number
+  userAgent: string
+}): (url: string) => Promise<string> {
+  return (url) => safeFetchText(url, options)
+}

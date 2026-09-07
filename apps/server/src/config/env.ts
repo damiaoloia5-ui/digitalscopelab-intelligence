@@ -12,6 +12,22 @@ const EnvSchema = z.object({
     .transform((v) => v === 'true'),
   // M1 接入 Prisma 后必填；M0 仅健康端点，允许缺失
   DATABASE_URL: z.string().optional(),
+
+  // AI Provider（OpenAI 兼容；缺省时 enrich 任务诚实降级，不伪造结果）
+  AI_BASE_URL: z.string().url().optional(),
+  AI_API_KEY: z.string().optional(),
+  AI_MODEL: z.string().min(1).optional(),
+  AI_DAILY_TOKEN_BUDGET: z.coerce.number().int().positive().default(200_000),
+  AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),
+  AI_MAX_OUTPUT_TOKENS: z.coerce.number().int().default(1200),
+
+  // Ingest 抓取
+  INGEST_FETCH_CRON: z.string().default('*/30 * * * *'),
+  INGEST_ENRICH_CRON: z.string().default('*/15 * * * *'),
+  INGEST_USER_AGENT: z.string().default('DigitalScopeIntelligenceBot/0.1'),
+  INGEST_TIMEOUT_MS: z.coerce.number().int().default(15_000),
+  INGEST_MAX_BYTES: z.coerce.number().int().default(2_000_000),
+  INGEST_ENRICH_BATCH: z.coerce.number().int().min(1).max(100).default(20),
 })
 
 export type Env = z.infer<typeof EnvSchema>

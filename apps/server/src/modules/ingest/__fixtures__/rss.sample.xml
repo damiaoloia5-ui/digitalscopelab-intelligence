@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Fixture Tech Feed</title>
+    <link>https://fixture.example.com/</link>
+    <description>Local test fixture feed (not a real source)</description>
+    <item>
+      <title>New compiler design beats &amp; old approaches</title>
+      <link>https://fixture.example.com/posts/compiler-design</link>
+      <guid isPermaLink="true">https://fixture.example.com/posts/compiler-design</guid>
+      <pubDate>Mon, 07 Sep 2026 08:00:00 GMT</pubDate>
+      <dc:creator>Jane Doe</dc:creator>
+      <description>&lt;p&gt;A new compiler &amp;quot;approach&lt;/p&gt;</description>
+      <content:encoded><![CDATA[<p>A "fast" new compiler. <img src="https://img.example.com/compiler.png" alt="compiler"/></p><p>Details <script>alert(1)</script>about the design.</p>]]></content:encoded>
+      <enclosure url="https://img.example.com/compiler.png" type="image/png"/>
+    </item>
+    <item>
+      <title>ML inference cost drops again</title>
+      <link>https://fixture.example.com/posts/inference-cost?utm_source=rss&amp;id=42#comments</link>
+      <pubDate>Mon, 07 Sep 2026 09:30:00 GMT</pubDate>
+      <dc:creator>John Roe</dc:creator>
+      <description>Costs keep falling for large model inference.</description>
+    </item>
+    <item>
+      <title>Item without pubDate uses fetch time</title>
+      <link>https://fixture.example.com/posts/no-pubdate</link>
+    </item>
+  </channel>
+</rss>

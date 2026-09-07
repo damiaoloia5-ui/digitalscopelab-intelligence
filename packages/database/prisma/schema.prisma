@@ -1,15 +1,333 @@
 // DigitalScope Intelligence — dsl_intelligence schema
-// 所有权：本仓（INT-004）。设计事实源：docs/DATABASE_DESIGN.md。
-// 模型于 M1 落地（Source/Category/Tag/Article/AiAnalysis/Entity/
-// DailyBrief/TrendSnapshot/IngestJob/HumanInsight…）。
-// 运行时连接：server=读写账户，web=只读账户（各自 .env 的 DATABASE_URL，
-// 最小权限模板见生态 DATABASE_BACKUP_RESTORE_RUNBOOK.md）。
+// 所有权：本仓（INT-004）。设计事实源：docs/DATABASE_DESIGN.md（M1 落地）。
+// 运行时连接：server=读写账户（dsl_int_server），web=只读账户（dsl_int_web）。
+// FULLTEXT 索引（title/summaryShort、contentExtract，ngram）由迁移 SQL
+// 手工追加——Prisma 不声明 MySQL FULLTEXT（见 DATABASE_DESIGN §5）。
+
+generator client {
+  provider = "prisma-client-js"
+}
 
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
+// ---------- 枚举 ----------
+
+enum SourceType {
+  RSS
+  API
+  MANUAL
+}
+
+enum SourceTier {
+  T1
+  T2
+  T3
+}
+
+enum ArticleStatus {
+  INGESTED
+  ENRICHED
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+enum AiAnalysisKind {
+  SUMMARY_SHORT
+  SUMMARY_POINTS
+  CLASSIFY
+  ENTITIES
+  BRIEF_DRAFT
+  TREND_NOTE
+}
+
+enum AnalysisStatus {
+  OK
+  RETRIED
+  FAILED
+}
+
+enum EntityType {
+  COMPANY
+  PERSON
+  TECH
+  PRODUCT
+  LAB
+}
+
+enum BriefStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BriefSectionKind {
+  LEAD
+  CLUSTER
+  OBSERVATION
+  FORECAST
+  READING_LIST
+}
+
+enum TrendScope {
+  GLOBAL
+  CATEGORY
+}
+
+enum IngestJobKind {
+  FETCH
+  DEDUP
+  ENRICH
+  SCORE
+  BRIEF
+  TREND
+  CLEANUP
+}
+
+enum IngestJobStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum HumanInsightTarget {
+  ARTICLE
+  CATEGORY
+  BRIEF
+}
+
+enum HumanInsightKind {
+  EDITOR_NOTE
+  EXPERT_TAKE
+  CORRECTION
+}
+
+// ---------- 模型 ----------
+
+model Source {
+  id               Int           @id @default(autoincrement())
+  code             String        @unique @db.VarChar(32)
+  name             String        @db.VarChar(120)
+  homeUrl          String        @db.VarChar(768)
+  feedUrl          String?       @db.VarChar(768)
+  type             SourceType
+  tier             SourceTier
+  language         String        @default("en") @db.VarChar(8)
+  defaultCategoryId Int?
+  defaultCategory  Category?     @relation(fields: [defaultCategoryId], references: [id])
+  fetchConfig      Json?
+  isActive         Boolean       @default(true)
+  // 可靠性评分预留（0–100，运营观察期后启用并参与权重；M1 只建列不消费）
+  reliabilityScore Float?
+  lastFetchedAt    DateTime?
+  lastStatus       String?       @db.VarChar(16)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  articles         Article[]
+
+  @@index([isActive, tier])
+}
+
+model Category {
+  id            Int       @id @default(autoincrement())
+  slug          String    @unique @db.VarChar(48)
+  nameZh        String    @db.VarChar(48)
+  nameEn        String    @db.VarChar(48)
+  descriptionZh String?   @db.VarChar(200)
+  descriptionEn String?   @db.VarChar(200)
+  iconKey       String?   @db.VarChar(32)
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  articles      Article[]
+  sources       Source[]
+
+  @@index([isActive, sortOrder])
+}
+
+model Tag {
+  id           Int          @id @default(autoincrement())
+  slug         String       @unique @db.VarChar(64)
+  name         String       @db.VarChar(64)
+  useCount     Int          @default(0)
+  createdAt    DateTime     @default(now())
+  articleTags  ArticleTag[]
+}
+
+model Article {
+  id               Int            @id @default(autoincrement())
+  sourceId         Int
+  source           Source         @relation(fields: [sourceId], references: [id])
+  url              String         @db.VarChar(768)
+  urlHash          String         @unique @db.VarChar(64)
+  clusterKey       String?        @db.VarChar(40)
+  title            String         @db.VarChar(300)
+  language         String         @default("en") @db.VarChar(8)
+  author           String?        @db.VarChar(120)
+  publishedAt      DateTime
+  fetchedAt        DateTime       @default(now())
+  categoryId       Int?
+  category         Category?      @relation(fields: [categoryId], references: [id])
+  status           ArticleStatus  @default(INGESTED)
+  importanceScore  Float?
+  summaryShort     String?          @db.Text
+  // 版权红线：正文抽取纯文本仅作 server 内 AI 分析输入，
+  // 永不进入公开契约/响应（字段级白名单），90 天清理（DATABASE_DESIGN §7）
+  contentExtract   String?        @db.MediumText
+  signals          Json?
+  topImageUrl      String?        @db.VarChar(768)
+  rejectionReason  String?        @db.VarChar(200)
+  statusChangedAt  DateTime       @default(now())
+  articleTags      ArticleTag[]
+  analyses         AiAnalysis[]
+  articleEntities  ArticleEntity[]
+
+  @@index([status, categoryId, publishedAt(sort: Desc)])
+  @@index([status, importanceScore(sort: Desc)])
+  @@index([clusterKey, publishedAt])
+}
+
+model ArticleTag {
+  articleId Int
+  tagId     Int
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+}
+
+model AiAnalysis {
+  id            Int             @id @default(autoincrement())
+  articleId     Int
+  article       Article         @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  kind          AiAnalysisKind
+  model         String          @db.VarChar(64)
+  promptVersion String          @db.VarChar(16)
+  inputHash     String          @db.VarChar(64)
+  output        Json
+  tokensIn      Int             @default(0)
+  tokensOut     Int             @default(0)
+  costUsd       Float?
+  latencyMs     Int             @default(0)
+  status        AnalysisStatus  @default(OK)
+  createdAt     DateTime        @default(now())
+
+  @@index([articleId, kind, createdAt(sort: Desc)])
+  @@index([createdAt])
+}
+
+model Entity {
+  id              Int              @id @default(autoincrement())
+  type            EntityType
+  name            String           @db.VarChar(120)
+  normalizedName  String           @unique @db.VarChar(120)
+  aliases         Json?
+  description     String?          @db.VarChar(300)
+  createdAt       DateTime         @default(now())
+  articleEntities ArticleEntity[]
+
+  @@index([type])
+}
+
+model ArticleEntity {
+  articleId     Int
+  entityId      Int
+  article       Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  entity        Entity  @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  relevance     Float   @default(0.5)
+  mentionCount  Int     @default(1)
+
+  @@id([articleId, entityId])
+  @@index([entityId])
+}
+
+model DailyBrief {
+  id                    Int                  @id @default(autoincrement())
+  briefDate             DateTime             @unique @db.Date
+  status                BriefStatus          @default(DRAFT)
+  titleZh               String?              @db.VarChar(200)
+  titleEn               String?              @db.VarChar(200)
+  editorNote            String?              @db.Text
+  metricsSnapshot       Json?
+  generatedAt           DateTime             @default(now())
+  publishedAt           DateTime?
+  publishedByAdminId    Int?
+  publishedByAdminName  String?              @db.VarChar(64)
+  sections              DailyBriefSection[]
+}
+
+model DailyBriefSection {
+  id            Int               @id @default(autoincrement())
+  briefId       Int
+  brief         DailyBrief        @relation(fields: [briefId], references: [id], onDelete: Cascade)
+  sectionOrder  Int               @default(0)
+  kind          BriefSectionKind
+  title         String            @db.VarChar(200)
+  bodyMarkdown  String            @db.Text
+  articleRefs   Json?
+  aiGenerated   Boolean           @default(false)
+
+  @@index([briefId, sectionOrder])
+}
+
+// DSTI = DigitalScope Trend Score（趋势评分，非指数——所有者确认）
+model TrendSnapshot {
+  id             Int        @id @default(autoincrement())
+  snapshotDate   DateTime   @db.Date
+  scope          TrendScope
+  scopeKey       String     @db.VarChar(48)
+  score          Float
+  delta          Float?
+  components     Json?
+  formulaVersion String     @db.VarChar(16)
+
+  @@unique([snapshotDate, scope, scopeKey])
+}
+
+model TopicTrend {
+  id           Int      @id @default(autoincrement())
+  trendDate    DateTime @db.Date
+  topicSlug    String   @db.VarChar(64)
+  label        String   @db.VarChar(120)
+  score        Float
+  delta        Float?
+  articleCount Int      @default(0)
+  momentum     Float?
+
+  @@unique([trendDate, topicSlug])
+  @@index([trendDate])
+}
+
+// 流水线观测 + 调度幂等锁（同 kind RUNNING 存活则跳过，INT-005）
+model IngestJob {
+  id          Int             @id @default(autoincrement())
+  kind        IngestJobKind
+  status      IngestJobStatus @default(RUNNING)
+  startedAt   DateTime        @default(now())
+  finishedAt  DateTime?
+  stats       Json?
+  error       String?         @db.Text
+  triggeredBy String          @default("cron") @db.VarChar(64)
+
+  @@index([kind, status, startedAt(sort: Desc)])
+  @@index([startedAt])
+}
+
+// Human Insight Layer 数据地基（MVP 建表，Phase 2 激活 UI——所有者确认预留）
+model HumanInsight {
+  id           Int                @id @default(autoincrement())
+  targetType   HumanInsightTarget
+  targetId     Int
+  kind         HumanInsightKind
+  bodyMarkdown String             @db.Text
+  authorName   String             @db.VarChar(64)
+  isVisible    Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([targetType, targetId])
+  @@index([kind, isVisible])
 }
