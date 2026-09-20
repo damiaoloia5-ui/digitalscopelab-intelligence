@@ -2,6 +2,24 @@ import type { Metadata } from 'next'
 import type { Locale } from './locales'
 import { localePath } from './routing'
 
+/**
+ * 站点绝对地址（canonical / hreflang / metadataBase 唯一来源）。
+ * Phase 6.7 审计修复：生产构建缺失 NEXT_PUBLIC_SITE_URL 时 fail-fast
+ * （对齐 blog 仓 config.ts 策略）——否则 localhost 会进入 canonical。
+ */
+export function siteOrigin(): string {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL
+  if (raw === undefined || raw.trim().length === 0) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(
+        '[site-origin] NEXT_PUBLIC_SITE_URL 未设置：生产环境拒绝使用 localhost 兜底（canonical/hreflang 将被污染）。请配置真实站点地址后重新构建。',
+      )
+    }
+    return 'http://localhost:3300'
+  }
+  return raw.replace(/\/$/, '')
+}
+
 /** 生成 canonical + hreflang（zh 无前缀 / en /en，x-default 指 zh）。 */
 export function pageMeta(
   locale: Locale,
@@ -9,7 +27,7 @@ export function pageMeta(
   title: string,
   description?: string,
 ): Metadata {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3300'
+  const site = siteOrigin()
   return {
     title,
     description,

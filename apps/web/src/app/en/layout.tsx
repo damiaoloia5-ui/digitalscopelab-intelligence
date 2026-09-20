@@ -7,7 +7,12 @@ const dict = dictionaries['en-US']
 export default function EnLayout({ children }: { children: React.ReactNode }) {
   return (
     <div lang="en">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <SiteHeader locale="en-US" dict={dict} />
+      {/* 跳转锚点：各视图自带 <main>，锚点落在内容区起点 */}
+      <div id="main-content" />
       {children}
       <SiteFooter locale="en-US" dict={dict} />
     </div>

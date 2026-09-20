@@ -5,12 +5,16 @@ export function SectionHeader({
   title,
   subtitle,
   action,
+  as = 'h2',
 }: {
   kicker?: string
   title: string
   subtitle?: string
   action?: ReactNode
+  /** Phase 6.5.1：页面主标题用 h1（语义层级，视觉不变） */
+  as?: 'h1' | 'h2'
 }) {
+  const Heading = as
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
@@ -19,7 +23,9 @@ export function SectionHeader({
             {kicker}
           </p>
         )}
-        <h2 className="mt-1 font-display text-lg font-semibold text-text-primary">{title}</h2>
+        <Heading className="mt-1 font-display text-lg font-semibold text-text-primary">
+          {title}
+        </Heading>
         {subtitle && <p className="mt-1 text-xs text-text-secondary">{subtitle}</p>}
       </div>
       {action}

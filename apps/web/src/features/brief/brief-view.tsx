@@ -8,8 +8,13 @@ import {
   TagChip,
 } from '@/components/badges'
 import { EmptyState, SectionHeader } from '@/components/section-header'
-import { SignalRow } from '@/components/signal-row'
-import { getBriefById, listClusterMates } from '@/lib/data/articles'
+import { ImportancePanel, SignalRow } from '@/components/signal-row'
+import {
+  getBriefById,
+  listClusterMates,
+  listRecentByCategorySlug,
+  type SignalListItem,
+} from '@/lib/data/articles'
 import { articleInsights, type InsightItem } from '@/lib/data/briefs'
 import { impactForArticle, type ArticleImpact } from '@/lib/data/dashboard'
 import { entitiesForArticle, type EntityRef } from '@/lib/data/entities'
@@ -49,9 +54,33 @@ export async function BriefView({
   ])
 
   const categoryName = locale === 'zh-CN' ? brief.category?.nameZh : brief.category?.nameEn
+  const relatedCategory =
+    brief.category && clusterMates.length < 5
+      ? await safe(
+          () => listRecentByCategorySlug(brief.category!.slug, brief.id, 5),
+          [] as SignalListItem[],
+        )
+      : []
+  const importancePanelId = `importance-detail-${brief.id}`
 
   return (
     <main className="mx-auto max-w-[760px] px-6 py-10">
+      {/* Phase 6.6.4：面包屑（内容网络入口之一） */}
+      <nav
+        aria-label="breadcrumb"
+        className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-text-faint"
+      >
+        <a href={localePath(locale, '/')} className="hover:text-accent">
+          {dict.breadcrumb.home}
+        </a>
+        <span aria-hidden>/</span>
+        <a href={localePath(locale, '/signals')} className="hover:text-accent">
+          {dict.breadcrumb.signals}
+        </a>
+        <span aria-hidden>/</span>
+        <span className="max-w-[40ch] truncate text-text-faint/80">{brief.title}</span>
+      </nav>
+
       {/* 元信息栏 */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-4 font-mono text-[11px] text-text-faint">
         <SourceBadge name={brief.source.name} tier={brief.source.tier} />
@@ -75,6 +104,94 @@ export async function BriefView({
         {brief.title}
       </h1>
       {brief.author && <p className="mt-2 font-mono text-xs text-text-faint">{brief.author}</p>}
+
+      {/* I3：CONTEXT · 事件上下文 + SOURCE · 来源（开放双栏，无盒） */}
+      <section className="mt-6 grid grid-cols-1 gap-x-10 gap-y-5 border-y border-line py-4 md:grid-cols-2">
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+            {dict.brief.contextKicker}
+          </p>
+          <dl className="mt-2 space-y-1 font-mono text-[11px] text-text-faint">
+            <div className="flex gap-2">
+              <dt className="w-20 shrink-0">{dict.brief.metaPublished}</dt>
+              <dd className="text-text-secondary">
+                {formatDateTime(brief.publishedAt, locale)} UTC
+              </dd>
+            </div>
+            <div className="flex gap-2">
+              <dt className="w-20 shrink-0">{dict.brief.metaFetched}</dt>
+              <dd className="text-text-secondary">{formatDateTime(brief.fetchedAt, locale)} UTC</dd>
+            </div>
+            {brief.clusterKey && (
+              <div className="flex gap-2">
+                <dt className="w-20 shrink-0">{dict.brief.metaClusterSize}</dt>
+                <dd className="text-text-secondary">
+                  {clusterMates.length + 1}
+                  {clusterMates.length + 1 === 1 && ` · ${dict.dashboard.singleSourceNote}`}
+                </dd>
+              </div>
+            )}
+            <div className="flex gap-2">
+              <dt className="w-20 shrink-0">{dict.brief.metaLanguage}</dt>
+              <dd className="text-text-secondary">{brief.language.toUpperCase()}</dd>
+            </div>
+          </dl>
+        </div>
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+            {dict.brief.sourceKicker}
+          </p>
+          <div className="mt-2 space-y-1.5 font-mono text-[11px]">
+            <a
+              href={localePath(locale, `/sources/${brief.source.code}`)}
+              className="text-text-secondary hover:text-accent"
+            >
+              {brief.source.name} · {brief.source.tier} →
+            </a>
+            <div>
+              <a
+                href={brief.source.homeUrl ?? brief.url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="text-text-faint hover:text-accent"
+              >
+                {dict.brief.sourceHome}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* I3/I11：RANKING · 评分依据（真实 signals.importance，无则诚实空态） */}
+      <section className="mt-6">
+        <div className="flex items-center gap-3">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+            {dict.brief.rankingKicker}
+          </p>
+          <span className="h-px min-w-6 flex-1 bg-line" aria-hidden />
+          <a
+            href={localePath(locale, '/methodology')}
+            className="font-mono text-[11px] text-text-faint hover:text-accent"
+          >
+            {dict.dashboard.dstiMethodology} →
+          </a>
+        </div>
+        {brief.importance ? (
+          <div className="mt-2">
+            <ImportancePanel
+              importance={brief.importance}
+              item={brief}
+              locale={locale}
+              dict={dict}
+              id={importancePanelId}
+            />
+          </div>
+        ) : (
+          <p className="mt-2 font-mono text-[11px] text-text-faint">
+            {dict.signals.importanceAiOff} · heuristic-v1
+          </p>
+        )}
+      </section>
 
       {/* AI 摘要卡 */}
       <section className="mt-8 rounded border border-line bg-bg-raised p-5">
@@ -251,25 +368,66 @@ export async function BriefView({
         </section>
       )}
 
-      {/* 同聚簇报道 */}
+      {/* I3/I10：TIMELINE（多源才画）+ CLUSTER + 同分类 RELATED——继续追踪网络 */}
       <section className="mt-10">
-        <SectionHeader kicker="CLUSTER" title={dict.brief.clusterTitle} />
+        <SectionHeader
+          kicker="CLUSTER"
+          title={dict.brief.clusterTitle}
+          subtitle={`${clusterMates.length + 1} ${dict.brief.clusterSources}`}
+        />
         {clusterMates.length > 0 ? (
-          <div className="border-t border-line">
-            {clusterMates.map((mate) => (
-              <SignalRow
-                key={mate.id}
-                item={mate}
-                locale={locale}
-                dict={dict}
-                showImportance={false}
-              />
-            ))}
-          </div>
+          <>
+            <div className="border-t border-line">
+              {clusterMates.map((mate) => (
+                <SignalRow
+                  key={mate.id}
+                  item={mate}
+                  locale={locale}
+                  dict={dict}
+                  showImportance={false}
+                />
+              ))}
+            </div>
+            <div className="mt-4 border-t border-line pt-3">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+                {dict.brief.timelineKicker}
+              </p>
+              <ol className="mt-2 space-y-1.5 font-mono text-[11px]">
+                {[brief, ...clusterMates]
+                  .slice()
+                  .sort((a, b) => a.publishedAt.getTime() - b.publishedAt.getTime())
+                  .map((item) => (
+                    <li key={item.id} className="flex flex-wrap items-baseline gap-x-3">
+                      <span className="tabular-nums text-text-faint">
+                        {formatDateTime(item.publishedAt, locale)}
+                      </span>
+                      <span className="text-text-secondary">{item.source.name}</span>
+                      <a
+                        href={localePath(locale, `/signals/${item.id}`)}
+                        className="min-w-0 flex-1 truncate text-text-faint hover:text-accent"
+                      >
+                        {item.title}
+                      </a>
+                    </li>
+                  ))}
+              </ol>
+            </div>
+          </>
         ) : (
           <EmptyState title={dict.brief.clusterEmpty} />
         )}
       </section>
+
+      {relatedCategory.length > 0 && (
+        <section className="mt-10">
+          <SectionHeader kicker="RELATED" title={dict.brief.relatedKicker} />
+          <div className="border-t border-line">
+            {relatedCategory.map((item) => (
+              <SignalRow key={item.id} item={item} locale={locale} dict={dict} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   )
 }

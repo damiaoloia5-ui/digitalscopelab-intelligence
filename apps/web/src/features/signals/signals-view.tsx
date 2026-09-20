@@ -87,7 +87,12 @@ export async function SignalsView({
 
   return (
     <main className="mx-auto max-w-[1440px] px-6 py-8">
-      <SectionHeader kicker="SIGNAL FEED" title={resolvedTitle} subtitle={resolvedSubtitle} />
+      <SectionHeader
+        as="h1"
+        kicker="SIGNAL FEED"
+        title={resolvedTitle}
+        subtitle={resolvedSubtitle}
+      />
 
       {/* 筛选条：分类链接 + 排序切换（链接式，服务端渲染） */}
       <div className="mb-4 flex flex-wrap items-center gap-2 border-y border-line py-3 text-xs">
@@ -126,7 +131,7 @@ export async function SignalsView({
         </span>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[2.5fr_1fr]">
+      <div className="grid min-w-0 grid-cols-1 gap-8 lg:grid-cols-[2.5fr_1fr]">
         <div>
           {result.items.length > 0 ? (
             <>

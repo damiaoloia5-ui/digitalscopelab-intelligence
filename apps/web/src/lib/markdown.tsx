@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 
 /**
- * 受限 Markdown 渲染：段落 / 无序列表 / **bold** / [text](http(s)://…)。
+ * 受限 Markdown 渲染：`###` 小节标题 / 段落 / 无序列表 / **bold** / [text](http(s)://…)。
  * 不支持原始 HTML（React 文本节点天然转义，无注入面）；链接仅 http(s)。
+ * Phase 6.6.4 P0：Brief 正文使用 `### 标题`（composer TOP_SIGNALS），此前被当纯文本泄露。
  */
 const INLINE_PATTERN = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*/g
 
@@ -61,6 +62,18 @@ export function Markdown({ content }: { content: string }): ReactNode {
       return
     }
     flushBullets(`ul-${i}`)
+    if (trimmed.startsWith('### ')) {
+      // Brief 小节内条目标题（层级低于 section h2 → 使用 h4）
+      blocks.push(
+        <h4
+          key={`h-${i}`}
+          className="mt-4 mb-1 font-display text-sm font-semibold text-text-primary"
+        >
+          {renderInline(trimmed.slice(4), `h-${i}`)}
+        </h4>,
+      )
+      return
+    }
     if (trimmed.length > 0) {
       blocks.push(
         <p key={`p-${i}`} className="my-2 text-sm leading-7 text-text-secondary">

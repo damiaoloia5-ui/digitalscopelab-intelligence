@@ -25,6 +25,7 @@ export async function RadarListView({
   return (
     <main className="mx-auto max-w-[1000px] px-6 py-10">
       <SectionHeader
+        as="h1"
         kicker={isCompany ? 'COMPANY RADAR' : 'TECHNOLOGY RADAR'}
         title={isCompany ? dict.radar.companiesTitle : dict.radar.technologiesTitle}
         subtitle={isCompany ? dict.radar.companiesSubtitle : dict.radar.technologiesSubtitle}
@@ -166,6 +167,7 @@ export async function GraphView({ locale, dict }: { locale: Locale; dict: Dictio
   return (
     <main className="mx-auto max-w-[860px] px-6 py-10">
       <SectionHeader
+        as="h1"
         kicker="KNOWLEDGE GRAPH"
         title={dict.radar.graphTitle}
         subtitle={dict.radar.graphSubtitle}

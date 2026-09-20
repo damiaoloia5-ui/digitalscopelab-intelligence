@@ -36,23 +36,13 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
           </a>
           <a
             className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/companies')}
-          >
-            {dict.nav.companies}
-          </a>
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/technologies')}
-          >
-            {dict.nav.technologies}
-          </a>
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
             href={localePath(locale, '/methodology')}
           >
             {dict.nav.methodology}
           </a>
         </nav>
+        {/* Phase 6.6.2：Companies/Technologies/Graph 路由保留（实体层建设中），
+            主导航聚焦 总览/信号流/简报/搜索/方法论，不放空内容入口。 */}
         <div className="ml-auto flex items-center gap-2">
           <a
             href={localePath(locale, '/search')}

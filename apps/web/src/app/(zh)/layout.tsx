@@ -7,7 +7,12 @@ const dict = dictionaries['zh-CN']
 export default function ZhLayout({ children }: { children: React.ReactNode }) {
   return (
     <div lang="zh-CN">
+      <a href="#main-content" className="skip-link">
+        跳到主要内容
+      </a>
       <SiteHeader locale="zh-CN" dict={dict} />
+      {/* 跳转锚点：各视图自带 <main>，锚点落在内容区起点 */}
+      <div id="main-content" />
       {children}
       <SiteFooter locale="zh-CN" dict={dict} />
     </div>

@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@dsl-intelligence/database'
 import { getPrisma } from '../prisma'
-import type { SignalListItem } from './articles'
+import { parseImportance, type SignalListItem } from './articles'
 
 export interface EventCluster {
   clusterKey: string
@@ -41,7 +41,8 @@ export async function topEventClusters(limit = 5): Promise<EventCluster[]> {
       importanceScore: true,
       summaryShort: true,
       clusterKey: true,
-      source: { select: { code: true, name: true, tier: true } },
+      signals: true,
+      source: { select: { code: true, name: true, tier: true, homeUrl: true } },
       category: { select: { slug: true, nameZh: true, nameEn: true } },
       articleTags: { select: { tag: { select: { slug: true } } } },
     },
@@ -67,8 +68,10 @@ export async function topEventClusters(limit = 5): Promise<EventCluster[]> {
       const representative = [...items].sort(
         (a, b) => (b.importanceScore ?? 0) - (a.importanceScore ?? 0),
       )[0]!
+      const { signals, ...representativeRest } = representative
       const representativeListItem: SignalListItem = {
-        ...representative,
+        ...representativeRest,
+        importance: parseImportance(signals),
         tags: representative.articleTags.map((at) => at.tag.slug),
       }
       return {

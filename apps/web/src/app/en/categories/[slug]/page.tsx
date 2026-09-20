@@ -1,4 +1,4 @@
-import { SignalsView } from '@/features/signals/signals-view'
+import { CategoryView } from '@/features/categories/category-view'
 import { dictionaries } from '@/lib/i18n/dictionaries'
 import { pageMeta, parsePageParam, type RawSearchParams } from '@/lib/i18n/page-helpers'
 
@@ -13,12 +13,12 @@ export default async function CategoryPage({
 }) {
   const [{ slug }, sp] = await Promise.all([params, searchParams])
   return (
-    <SignalsView
+    <CategoryView
+      slug={slug}
       locale="en-US"
       dict={dict}
       page={parsePageParam(sp)}
       sort={parseStringParamSafe(sp) === 'recent' ? 'recent' : 'importance'}
-      categorySlug={slug}
     />
   )
 }
