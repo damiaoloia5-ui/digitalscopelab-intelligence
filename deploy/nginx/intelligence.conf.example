@@ -1,6 +1,10 @@
-# DigitalScope Intelligence — Nginx 参考配置（参照 platform deploy/nginx 样式）
-# intelligence.digitalscopelab.com → web(3300)；api-server(3000) 代理管理面；
+# DigitalScope Intelligence — Nginx 参考配置（参照生态 deploy/nginx 样式）
+# intelligence.digitalscopelab.com → web(3300)；
 # intelligence-server(3200) 不直接暴露公网（仅 127.0.0.1 供 api-server 转发）。
+#
+# Phase 6.7 审计修复：补齐 443/HTTPS server 块与安全头（此前仅 HTTP 80，
+# 依赖 certbot --nginx 运行期注入）；补 client_max_body_size；limit_req zone
+# 定义给出可直接粘贴的 http{} 级片段（此前仅在注释里，易漏导致 nginx -t 失败）。
 
 upstream dsl_intelligence_web {
     server 127.0.0.1:3300;
@@ -10,7 +14,29 @@ server {
     listen 80;
     server_name intelligence.digitalscopelab.com;
 
-    # certbot 签发后由 80 重定向 443（见 docs/reports/04_DEPLOYMENT.md SSL 一节）
+    # ACME HTTP-01 验证预留
+    location /.well-known/acme-challenge/ { root /var/www/certbot; }
+
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl http2;
+    server_name intelligence.digitalscopelab.com;
+
+    # ssl_certificate     /etc/letsencrypt/live/intelligence.digitalscopelab.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/intelligence.digitalscopelab.com/privkey.pem;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript image/svg+xml;
+    gzip_min_length 1024;
+
+    # 请求体上限（对齐生态 api 站 3m；SSR 站本身仅小表单）
+    client_max_body_size 3m;
 
     location / {
         proxy_pass http://dsl_intelligence_web;
@@ -30,5 +56,6 @@ server {
     }
 }
 
-# limit_req zone 定义放 http {} 级（主 nginx.conf）：
+# ⚠ limit_req zone 必须定义在 http{} 级（主 nginx.conf），否则 nginx -t 失败。
+# 可直接粘贴到主配置 http{} 内：
 #   limit_req_zone $binary_remote_addr zone=dsl_int_api:10m rate=10r/s;
