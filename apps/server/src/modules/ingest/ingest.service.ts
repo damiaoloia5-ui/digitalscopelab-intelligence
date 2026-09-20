@@ -69,12 +69,13 @@ export class IngestService {
               stats.duplicated += 1
               continue
             }
+            // Phase 6.5.3：多源同事件**照常入库**并归入既有簇（原始 Article 永远保留；
+            // Event/聚簇只是展示与判断层）。近重复判定沿用 Jaccard 阈值（dedup.ts）。
             const nearDup = recentTitles.find((r) => isNearDuplicateTitle(r.title, item.title))
+            const clusterKey = nearDup?.clusterKey ?? clusterKeyOf(item.title)
             if (nearDup) {
               stats.nearDuplicated += 1
-              continue // 同事件多源：先跳过（聚簇展示消费 clusterKey；重复入库留给运营策略）
             }
-            const clusterKey = clusterKeyOf(item.title)
             await this.deps.repo.createArticle({
               sourceId: source.id,
               url: item.url,

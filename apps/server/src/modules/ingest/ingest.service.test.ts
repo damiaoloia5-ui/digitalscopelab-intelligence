@@ -76,7 +76,7 @@ describe('IngestService.runFetch', () => {
     expect(stats2.duplicated).toBe(3)
   })
 
-  it('近似重复标题（同事件多源）被跳过', async () => {
+  it('近似重复（同事件多源）照常入库且归入既有簇（Phase 6.5.3：原始 Article 永远保留）', async () => {
     const repo = new MemoryIngestRepository()
     repo.sources = [makeSource()]
     // 第二个源报道相同事件：标题近似（一词之差），URL 不同（换路径前缀）
@@ -88,13 +88,21 @@ describe('IngestService.runFetch', () => {
       .replaceAll('/posts/', '/mirror/posts/')
     const service = makeService(repo, async (url) => (url.endsWith('/b') ? nearDupXml : rssXml))
     await service.runFetch()
+    const firstRun = repo.articles.length
+    expect(firstRun).toBeGreaterThan(0)
+    const firstKeys = new Set(repo.articles.map((a) => a.clusterKey))
     repo.sources = [
       makeSource({ id: 2, code: 'fixture-2', feedUrl: 'https://fixture.example.com/b' }),
     ]
     const stats2 = await service.runFetch()
     // 第 1 条标题一词之差、第 2/3 条标题完全相同：三条均为近重复（Jaccard≥0.66）
     expect(stats2.nearDuplicated).toBeGreaterThanOrEqual(1)
-    expect(stats2.created).toBe(0)
+    // 不再丢弃：全部入库（created 计数含近重复）
+    expect(stats2.created).toBeGreaterThanOrEqual(stats2.nearDuplicated)
+    expect(repo.articles.length).toBe(firstRun + stats2.created)
+    // 近重复条目沿用第一轮簇键（跨源同簇 → Event 多源确认才可能成立）
+    const secondRunKeys = repo.articles.slice(firstRun).map((a) => a.clusterKey)
+    for (const key of secondRunKeys) expect(firstKeys.has(key)).toBe(true)
   })
 
   it('抓取失败计 sourcesFailed，不中断其他源', async () => {
