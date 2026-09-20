@@ -2,7 +2,12 @@ import type { PrismaClient } from '@dsl-intelligence/database'
 import type { AiProvider } from '../../ai/provider'
 import { sha256Hex } from '../../lib/hash'
 import { notifyRevalidate } from '../../lib/webhook'
-import { composeSkeletonSections, loadClustersForDate, type BriefCluster } from './composer'
+import {
+  composeSkeletonSections,
+  loadClustersForDate,
+  loadTrendLines,
+  type BriefCluster,
+} from './composer'
 
 export interface BriefGenerateStats {
   date: string
@@ -35,7 +40,9 @@ export class BriefService {
   async generateDraft(date: Date): Promise<BriefGenerateStats> {
     const briefDate = utcDay(date)
     const clusters = await loadClustersForDate(this.prisma, briefDate)
-    const skeleton = composeSkeletonSections(clusters)
+    // Phase 6.5.5：TRENDS 段注入真实 7 日对比（无数据时骨架诚实占位）
+    const trends = await loadTrendLines(this.prisma)
+    const skeleton = composeSkeletonSections(clusters, trends)
 
     let sections: Array<{
       kind:

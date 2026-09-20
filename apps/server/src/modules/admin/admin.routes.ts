@@ -96,6 +96,14 @@ export function createAdminRouter(): Router {
         res.json(await withIngestJob('ENRICH', triggeredBy, () => container.enrich.run()))
         return
       }
+      if (kind === 'TREND') {
+        res.json(await withIngestJob('TREND', triggeredBy, () => container.trend.run()))
+        return
+      }
+      if (kind === 'SCORE') {
+        res.json(await withIngestJob('SCORE', triggeredBy, () => container.importance.run()))
+        return
+      }
       if (kind === 'BRIEF') {
         res.json(
           await withIngestJob('BRIEF', triggeredBy, () =>
