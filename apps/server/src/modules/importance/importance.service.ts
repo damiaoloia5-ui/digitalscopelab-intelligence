@@ -93,11 +93,8 @@ export class ImportanceService {
             signals: {
               importance: signals as unknown as Prisma.InputJsonValue,
             },
-            // Phase 6.5.2 确定性发表策略：SCORE 即审校——已评分的 INGESTED 文章
-            // 晋升 PUBLISHED（进入公开面与简报池）；REJECTED/ARCHIVED 不动。
-            ...(article.status === 'INGESTED'
-              ? { status: 'PUBLISHED' as const, statusChangedAt: new Date() }
-              : {}),
+            // 红线（D3/F-0）：评分只写分析元数据，绝不写 status/statusChangedAt——
+            // PUBLISHED 仅可经人工/Admin 发布流（nextArticleStatus：ENRICHED→PUBLISHED）达成。
           },
         })
         stats.scored += 1
