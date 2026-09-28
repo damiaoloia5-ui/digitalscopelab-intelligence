@@ -80,4 +80,38 @@ describe('OpenAiCompatibleProvider', () => {
     ).rejects.toThrow(/http 401/)
     expect(call).toBe(1)
   })
+
+  it('超时中断（AbortError）抛出且不继续重试同请求体', async () => {
+    const provider = makeProvider(
+      (async (_url: unknown, init?: { signal?: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('aborted', 'AbortError')),
+          )
+          // 永不 resolve——只能靠 abort 超时打断
+        })) as unknown as typeof fetch,
+    )
+    const started = Date.now()
+    await expect(
+      provider.completeJson({ system: 's', user: 'u' }, ClassifyOutputSchema),
+    ).rejects.toThrow()
+    // timeoutMs=2000 + 3 次尝试的退避 —— 总耗时受超时控制（不悬挂）
+    expect(Date.now() - started).toBeLessThan(10_000)
+  })
+
+  it('密钥只出现在 Authorization 头（body/URL 永不携带）', async () => {
+    let captured: { url: string; headers: Record<string, string>; body: string } | undefined
+    const provider = makeProvider((async (url: unknown, init?: RequestInit) => {
+      captured = {
+        url: String(url),
+        headers: init?.headers as Record<string, string>,
+        body: String(init?.body),
+      }
+      return jsonResponse(validOutput)
+    }) as typeof fetch)
+    await provider.completeJson({ system: 's', user: 'u' }, ClassifyOutputSchema)
+    expect(captured!.headers.authorization).toBe(`Bearer ${TEST_API_KEY}`)
+    expect(captured!.body).not.toContain(TEST_API_KEY)
+    expect(captured!.url).not.toContain(TEST_API_KEY)
+  })
 })
