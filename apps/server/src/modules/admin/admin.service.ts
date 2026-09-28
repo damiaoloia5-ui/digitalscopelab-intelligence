@@ -126,11 +126,43 @@ export class AdminService {
         async (status) => [status, await this.prisma.article.count({ where: { status } })] as const,
       ),
     )
-    const [sources, jobs] = await Promise.all([
+    const [sources, jobs, sourceHealth] = await Promise.all([
       this.prisma.source.count(),
       this.prisma.ingestJob.count(),
+      // INTEL-SOURCE-HEALTH：源健康一等数据（Admin 概览直读）
+      this.prisma.source.findMany({
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          isActive: true,
+          lastFetchedAt: true,
+          lastStatus: true,
+          consecutiveFailures: true,
+          lastError: true,
+        },
+        orderBy: { consecutiveFailures: 'desc' },
+      }),
     ])
-    return { articles: Object.fromEntries(entries), sources, jobs }
+    return {
+      articles: Object.fromEntries(entries),
+      sources,
+      jobs,
+      sourceHealth: sourceHealth.map((s) => ({
+        ...s,
+        // 语义化健康状态：FUSED = 连续失败 ≥3 且未恢复（退避中）；DEGRADED = PARTIAL
+        health:
+          s.consecutiveFailures >= 3
+            ? 'FUSED'
+            : s.lastStatus === 'FAILED'
+              ? 'FAILED'
+              : s.lastStatus === 'PARTIAL'
+                ? 'DEGRADED'
+                : s.isActive
+                  ? 'OK'
+                  : 'DISABLED',
+      })),
+    }
   }
 }
 

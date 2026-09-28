@@ -100,13 +100,19 @@ export class IngestService {
           source.id,
           failures === 0 ? 'OK' : failures < items.length ? 'PARTIAL' : 'FAILED',
           this.now(),
+          failures > 0 ? `${failures}/${items.length} 条条目入库失败` : undefined,
         )
       } catch (err) {
         stats.sourcesFailed += 1
         const code = err instanceof FetchGuardError ? err.code : 'ERROR'
         logger.warn({ err, source: source.code, code }, 'ingest: source failed')
         await this.deps.repo
-          .updateSourceFetchStatus(source.id, 'FAILED', this.now())
+          .updateSourceFetchStatus(
+            source.id,
+            'FAILED',
+            this.now(),
+            err instanceof Error ? `${code}: ${err.message}` : `source fetch failed (${code})`,
+          )
           .catch(() => {})
       }
     }

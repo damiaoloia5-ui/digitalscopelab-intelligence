@@ -15,12 +15,16 @@ interface SourceRow {
   defaultCategoryId: number | null
   fetchConfig: unknown
   lastFetchedAt: Date | null
+  consecutiveFailures: number
 }
 
 interface FetchConfig {
   intervalMinutes?: number
   maxItems?: number
 }
+
+/** INTEL-SOURCE-HEALTH：指数退避上限（2^5=32 倍基础间隔 ≈ 30min→16h，封顶防风暴） */
+const FUSE_BACKOFF_SHIFT_CAP = 5
 
 function toSourceDue(row: SourceRow): SourceDue {
   const cfg = (row.fetchConfig ?? {}) as FetchConfig
@@ -34,6 +38,7 @@ function toSourceDue(row: SourceRow): SourceDue {
     intervalMinutes: cfg.intervalMinutes ?? 30,
     maxItems: Math.min(cfg.maxItems ?? 20, 50),
     lastFetchedAt: row.lastFetchedAt,
+    consecutiveFailures: row.consecutiveFailures,
   }
 }
 
@@ -52,11 +57,16 @@ export class PrismaIngestRepository implements IngestRepository {
         defaultCategoryId: true,
         fetchConfig: true,
         lastFetchedAt: true,
+        consecutiveFailures: true,
       },
     })
     return rows.map(toSourceDue).filter((s) => {
       if (!s.lastFetchedAt) return true
-      return now.getTime() - s.lastFetchedAt.getTime() >= s.intervalMinutes * 60_000
+      // 熔断退避：连续失败后下次检查时间 = 基础间隔 × 2^min(失败数,5)——
+      // 失败越多重试越稀（30min 基线下 1 次=1h、3 次=4h、5+ 次=16h），无无限重试风暴
+      const backoffShift = Math.min(s.consecutiveFailures, FUSE_BACKOFF_SHIFT_CAP)
+      const effectiveInterval = s.intervalMinutes * 2 ** backoffShift
+      return now.getTime() - s.lastFetchedAt.getTime() >= effectiveInterval * 60_000
     })
   }
 
@@ -99,10 +109,17 @@ export class PrismaIngestRepository implements IngestRepository {
     sourceId: number,
     status: 'OK' | 'PARTIAL' | 'FAILED',
     at: Date,
+    errorMessage?: string,
   ): Promise<void> {
+    // INTEL-SOURCE-HEALTH：连续失败计数 + 最近错误消息——OK 清零重置，失败累加（驱动退避）
     await this.prisma.source.update({
       where: { id: sourceId },
-      data: { lastFetchedAt: at, lastStatus: status },
+      data: {
+        lastFetchedAt: at,
+        lastStatus: status,
+        consecutiveFailures: status === 'FAILED' ? { increment: 1 } : 0,
+        lastError: status === 'FAILED' ? (errorMessage ?? 'fetch failed').slice(0, 512) : null,
+      },
     })
   }
 }

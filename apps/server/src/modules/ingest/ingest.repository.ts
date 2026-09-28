@@ -10,6 +10,8 @@ export interface SourceDue {
   intervalMinutes: number
   maxItems: number
   lastFetchedAt: Date | null
+  /** INTEL-SOURCE-HEALTH：连续失败次数（驱动指数退避熔断） */
+  consecutiveFailures: number
 }
 
 export interface ExistingArticleLite {
@@ -42,5 +44,6 @@ export interface IngestRepository {
     sourceId: number,
     status: 'OK' | 'PARTIAL' | 'FAILED',
     at: Date,
+    errorMessage?: string,
   ): Promise<void>
 }
