@@ -30,7 +30,10 @@ class MemoryIngestRepository implements IngestRepository {
   async updateSourceFetchStatus() {}
 
   // INTEL-SOURCE-HEALTH：内存实现同步追踪失败计数（真实仓储的 increment 语义）
-  sourceStatus = new Map<number, { status: string; consecutiveFailures: number; lastError?: string }>()
+  sourceStatus = new Map<
+    number,
+    { status: string; consecutiveFailures: number; lastError?: string }
+  >()
 }
 
 function makeSource(overrides: Partial<SourceDue> = {}): SourceDue {
