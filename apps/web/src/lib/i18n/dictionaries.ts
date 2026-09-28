@@ -7,6 +7,11 @@ export const zhCN = {
     name: 'DigitalScope Intelligence',
     tagline: '全球科技前沿智能情报平台',
     description: 'AI 驱动的全球科技信号聚合、分析与趋势评分——不是新闻搬运，是可决策的信号。',
+    // INTEL-BOUNDARIES（DoD#6）：error.tsx / loading.tsx 双语
+    errorTitle: '出错了',
+    errorDescription: '页面加载失败。请重试；若持续失败，数据会在恢复后自动呈现。',
+    retry: '重试',
+    loading: '加载中…',
   },
   nav: {
     dashboard: '总览',
@@ -300,6 +305,11 @@ export const enUS: Dictionary = {
     tagline: 'Global frontier tech intelligence platform',
     description:
       'AI-powered aggregation, analysis and trend scoring of global tech signals — not news relay, but decision-ready signal.',
+    errorTitle: 'Something went wrong',
+    errorDescription:
+      'This page failed to load. Please retry; data will reappear automatically once recovered.',
+    retry: 'Retry',
+    loading: 'Loading…',
   },
   nav: {
     dashboard: 'Overview',
