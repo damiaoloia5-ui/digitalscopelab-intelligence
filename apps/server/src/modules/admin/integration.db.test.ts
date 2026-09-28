@@ -67,11 +67,21 @@ describe.skipIf(!DB_URL)('integration: pipeline + admin (real MySQL)', () => {
     const enrichRepo = new PrismaEnrichRepository(prisma)
     const enrich = new EnrichService({
       repo: enrichRepo,
+      // INTEL-STALE-TEST 根因修复：M1 期 respond 只覆盖 classify/entities/summary 三分支，
+      // M3 加入 IMPACT 步后未更新——IMPACT 走进 summary 兜底分支，schema 校验失败，
+      // enriched=0。现补 impact 分支（匹配 buildImpactPrompt 的 user 文案）。
       provider: new FakeAiProvider((req) => {
         if (req.user.includes('classify'))
           return { category: { slug: 'ai', confidence: 0.9 }, tags: ['llm'], language: 'en' }
         if (req.user.includes('extract-entities'))
           return { entities: [{ name: 'OpenAI', type: 'COMPANY' as const, relevance: 0.9 }] }
+        if (req.user.includes('impact'))
+          return {
+            industry: '生成式 AI 竞争加剧，推理成本持续下降，平台化整合加速。',
+            developer: '开发者应关注模型选型成本曲线与供应商锁定风险。',
+            futureWatch: '多模态代理工作流标准化。',
+            confidence: 0.85,
+          }
         return { summary: '这是一段用于集成测试的足够长的中文摘要内容。', keyPoints: [] }
       }),
       budget: new TokenBudget(1_000_000, {
