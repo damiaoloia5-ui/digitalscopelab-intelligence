@@ -29,6 +29,7 @@ vi.mock('./container', () => ({
     enrich: { run: enrichRun },
     importance: { run: importanceRun },
     trend: { run: trendRun },
+    cleanup: { run: vi.fn(async () => ({ jobsDeleted: 0, analysesDeleted: 0 })) },
     brief: { generateDraft: briefGenerate },
   }),
 }))
@@ -67,7 +68,7 @@ describe('scheduler（INTEL-SCHED）', () => {
     expect(expressions).toContain('15,45 * * * *') // SCORE
     expect(expressions).toContain('5 * * * *') // TREND
     expect(expressions).toContain('0 5 * * *') // BRIEF
-    expect(cronSchedule).toHaveBeenCalledTimes(5)
+    expect(cronSchedule).toHaveBeenCalledTimes(6)
     stopScheduler()
   })
 

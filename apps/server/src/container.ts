@@ -8,6 +8,7 @@ import { EnrichService } from './modules/enrich/enrich.service'
 import { PrismaEnrichRepository } from './modules/enrich/prisma-enrich.repository'
 import { ImportanceService } from './modules/importance/importance.service'
 import { TrendService } from './modules/trend/trend.service'
+import { CleanupService } from './modules/cleanup/cleanup.service'
 import { IngestService, createDefaultFetchXml } from './modules/ingest/ingest.service'
 import { PrismaIngestRepository } from './modules/ingest/prisma-ingest.repository'
 
@@ -27,6 +28,7 @@ export interface Container {
   insights: InsightService
   importance: ImportanceService
   trend: TrendService
+  cleanup: CleanupService
 }
 
 let container: Container | undefined
@@ -81,6 +83,7 @@ export function getContainer(): Container {
     admin: new AdminService(prisma),
     importance: new ImportanceService(prisma),
     trend: new TrendService(prisma),
+    cleanup: new CleanupService(prisma),
     brief: new BriefService(prisma, {
       provider: aiConfigured ? provider : null,
       webPublicUrl: env.WEB_PUBLIC_URL,

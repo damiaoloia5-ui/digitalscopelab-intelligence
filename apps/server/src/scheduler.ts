@@ -31,7 +31,11 @@ export function startScheduler(): void {
       () => {},
     )
   })
-  tasks.push(fetchTask, enrichTask, scoreTask, trendTask, briefTask)
+  // INTEL-CLEANUP：每日 03:40 保留期清扫（避开 brief 05:00 与整点任务）
+  const cleanupTask = cron.schedule('40 3 * * *', () => {
+    void withIngestJob('CLEANUP', 'cron', () => container.cleanup.run()).catch(() => {})
+  })
+  tasks.push(fetchTask, enrichTask, scoreTask, trendTask, briefTask, cleanupTask)
   logger.info(
     {
       fetch: env.INGEST_FETCH_CRON,
@@ -39,6 +43,7 @@ export function startScheduler(): void {
       score: env.INGEST_SCORE_CRON,
       trend: env.INGEST_TREND_CRON,
       brief: env.INGEST_BRIEF_CRON,
+      cleanup: '40 3 * * *',
     },
     'scheduler started',
   )

@@ -13,6 +13,7 @@ apiV1Router.get('/', (_req, res) => {
   res.json({
     name: SERVICE_NAME,
     version: APP_VERSION,
+    // F-4 修正：补齐 briefs/insights 10 个端点（此前只列 6 项）
     endpoints: [
       'GET /api/v1/health',
       'GET /api/v1/health/ready',
@@ -21,6 +22,16 @@ apiV1Router.get('/', (_req, res) => {
       'POST /api/v1/admin/intelligence/articles/:id/moderate',
       'GET /api/v1/admin/intelligence/jobs',
       'POST /api/v1/admin/intelligence/jobs/:kind/trigger',
+      'GET /api/v1/admin/intelligence/briefs',
+      'POST /api/v1/admin/intelligence/briefs/generate',
+      'GET /api/v1/admin/intelligence/briefs/:date',
+      'PATCH /api/v1/admin/intelligence/briefs/:date',
+      'POST /api/v1/admin/intelligence/briefs/:date/publish',
+      'POST /api/v1/admin/intelligence/briefs/:date/unpublish',
+      'GET /api/v1/admin/intelligence/insights',
+      'POST /api/v1/admin/intelligence/insights',
+      'PATCH /api/v1/admin/intelligence/insights/:id',
+      'DELETE /api/v1/admin/intelligence/insights/:id',
     ],
   })
 })
