@@ -20,15 +20,22 @@ export async function SearchView({
   page,
   locale,
   dict,
+  category,
+  source,
+  since,
 }: {
   query: string
   page: number
   locale: Locale
   dict: Dictionary
+  /** INTEL-SEARCH-FILTERS（DoD#4）：组合过滤（服务端消费，回显在结果头部） */
+  category?: string
+  source?: string
+  since?: string
 }) {
   const hasQuery = query.trim().length > 0
   const result = hasQuery
-    ? await safe<SearchResponse>(() => searchAll(query, page), {
+    ? await safe<SearchResponse>(() => searchAll(query, page, { category, source, since }), {
         query,
         page: 1,
         pageSize: 20,

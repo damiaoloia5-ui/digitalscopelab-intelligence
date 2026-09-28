@@ -4,6 +4,8 @@ import {
   pageMeta,
   parsePageParam,
   parseStringParam,
+  parseSlugParam,
+  parseDateParam,
   type RawSearchParams,
 } from '@/lib/i18n/page-helpers'
 
@@ -25,6 +27,9 @@ export default async function SearchPage({
       dict={dict}
       query={parseStringParam(sp, 'q') ?? ''}
       page={parsePageParam(sp)}
+      category={parseSlugParam(sp, 'category')}
+      source={parseSlugParam(sp, 'source')}
+      since={parseDateParam(sp, 'since')}
     />
   )
 }

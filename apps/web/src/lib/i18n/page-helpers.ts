@@ -57,3 +57,17 @@ export function parseStringParam(sp: RawSearchParams, key: string): string | und
   const value = typeof raw === 'string' ? raw.trim() : ''
   return value.length > 0 ? value.slice(0, 100) : undefined
 }
+
+/** INTEL-SEARCH-FILTERS：slug 参数（^[a-z0-9-]{1,64}$，不符返回 undefined） */
+export function parseSlugParam(sp: RawSearchParams, key: string): string | undefined {
+  const value = parseStringParam(sp, key)
+  if (value === undefined) return undefined
+  return /^[a-z0-9-]{1,64}$/.test(value) ? value : undefined
+}
+
+/** INTEL-SEARCH-FILTERS：日期参数（YYYY-MM-DD，不符返回 undefined） */
+export function parseDateParam(sp: RawSearchParams, key: string): string | undefined {
+  const value = parseStringParam(sp, key)
+  if (value === undefined) return undefined
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined
+}
