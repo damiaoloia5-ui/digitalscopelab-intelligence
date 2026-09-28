@@ -195,12 +195,12 @@ export const zhCN = {
     positioningTitle: '定位：Trend Score，而非 Index',
     positioningBody:
       'DSTI（DigitalScope Trend Score）是相对趋势评分。我们刻意在初期不使用「指数」称谓：评分是可解释、可迭代的相对量，避免过早绝对化。所有权重、公式版本与基线校准方法在本页公开。',
-    factorsTitle: '四因子构成（v1 规划）',
+    factorsTitle: '评分因子构成（t1 · heuristic-v1，即当前实现）',
     factorsBody:
-      'Volume（按信源可信分级加权的信号量）· Momentum（24h 相对前 7 日基线的动量）· Engagement（外部热度分位）· Breadth（独立信源与实体覆盖度，防单源操纵）。公式版本随每次调整递增并公告。',
-    baselineTitle: '基线校准',
+      '当前评分引擎为确定性五因子加权（版本 heuristic-v1）：基线 20 分 + 信源分级（T1=18/T2=10/T3=4）+ 多源确认（2 源 +14 / ≥3 源 +22）+ 时效衰减（<6h=20 / <24h=14 / <72h=8 / 更早=0）+ AI 影响分析置信度（0–30，未富化为 0 不虚标）。总分截断至 0–100。无 AI 时置信度恒为 0.35（启发式档）。规划中的 Volume/Momentum/Engagement/Breadth 四因子体系为下一版本方向，实现前不在此宣称。',
+    baselineTitle: '基线与趋势口径',
     baselineBody:
-      '上线前以 14 天观察期数据校准，均值锚定 50（0–100 标尺）。校准完成前，站点诚实展示空态，不呈现任何评分。',
+      '趋势动量（momentum）= 当前 7 日窗口相对此前 7 日窗口的分类信号量环比变化率；前一窗口为 0 且当前有信号时，动量取满档 1（语义：话题从无到有，非数值暴涨）。上线前以观察期数据校准；校准完成前站点诚实展示空态，不呈现任何评分。',
     limitationsTitle: '局限性声明',
     limitationsBody:
       'DSTI 衡量「受关注与活跃程度」，不是技术价值的评判；它反映我们信源白名单覆盖范围内的信号，存在覆盖偏差。',
@@ -497,12 +497,12 @@ export const enUS: Dictionary = {
     positioningTitle: 'Positioning: Trend Score, not Index',
     positioningBody:
       'DSTI (DigitalScope Trend Score) is a relative trend score. We deliberately avoid the word “index” early on: a score is explainable and iterable, avoiding premature absoluteness. Weights, formula versions and baseline calibration are published on this page.',
-    factorsTitle: 'Four factors (v1 plan)',
+    factorsTitle: 'Scoring factors (t1 · heuristic-v1, the current implementation)',
     factorsBody:
-      'Volume (tier-weighted signal count) · Momentum (24h vs prior 7-day baseline) · Engagement (external heat percentile) · Breadth (distinct source and entity coverage, resisting single-source manipulation). The formula version increments with every change.',
-    baselineTitle: 'Baseline calibration',
+      'The current scoring engine is a deterministic five-factor weighted sum (version heuristic-v1): baseline 20 + source tier (T1=18/T2=10/T3=4) + multi-source confirmation (2 sources +14 / ≥3 sources +22) + recency decay (<6h=20 / <24h=14 / <72h=8 / older=0) + AI impact-analysis confidence (0–30; zero — never inflated — when enrichment is pending). Total clamped to 0–100. Without AI, confidence is fixed at 0.35 (heuristic tier). The planned Volume/Momentum/Engagement/Breadth system is a future version and is not claimed here until implemented.',
+    baselineTitle: 'Baseline and trend semantics',
     baselineBody:
-      'Calibrated on a 14-day observation window before launch, anchored at mean 50 on a 0–100 scale. Until then the site honestly shows empty states — never a fabricated score.',
+      'Trend momentum = the relative change rate of per-category signal volume in the current 7-day window versus the previous 7-day window; when the previous window is zero and signals appear, momentum takes the full value 1 (semantics: topic emerging from nothing, not an explosive ratio). Calibration uses observation data before launch; until then the site honestly shows empty states — never a fabricated score.',
     limitationsTitle: 'Limitations',
     limitationsBody:
       'DSTI measures attention and activity, not technical merit; it reflects our curated source allowlist and carries coverage bias.',

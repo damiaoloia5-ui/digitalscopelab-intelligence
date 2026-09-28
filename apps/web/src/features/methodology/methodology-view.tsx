@@ -1,6 +1,6 @@
 import type { Dictionary } from '@/lib/i18n/dictionaries'
 
-/** 方法论页：DSTI 定位 / 四因子 / 基线 / 局限 / 免责（静态双语，M3 补公式细节）。 */
+/** 方法论页：DSTI 定位 / 评分因子（t1 实现口径） / 基线与趋势语义 / 局限 / 免责（静态双语）。 */
 export function MethodologyView({ dict, updated }: { dict: Dictionary; updated: string }) {
   const sections: Array<{ title: string; body: string }> = [
     { title: dict.methodology.positioningTitle, body: dict.methodology.positioningBody },
