@@ -104,7 +104,7 @@ describe('scheduler（INTEL-SCHED）', () => {
 describe('withIngestJob 幂等锁（F-2）', () => {
   it('同 kind 存在未超时 RUNNING → skipped，业务函数不执行', async () => {
     const { withIngestJob } = await import('./modules/jobs/runner')
-    findFirst.mockResolvedValueOnce({ id: 42 })
+    findFirst.mockResolvedValueOnce({ id: 42 } as unknown as null)
     const business = vi.fn(async () => ({ ok: true }))
     const result = await withIngestJob('SCORE', 'cron', business)
     expect(result.skipped).toBe(true)
