@@ -16,14 +16,30 @@ export function startScheduler(): void {
   const enrichTask = cron.schedule(env.INGEST_ENRICH_CRON, () => {
     void withIngestJob('ENRICH', 'cron', () => container.enrich.run()).catch(() => {})
   })
+  // INTEL-SCHED（B3/F-1）：SCORE/TREND 调度补齐——与手动触发同业务路径
+  // （container.importance.run / container.trend.run），经 withIngestJob 幂等锁
+  // 防重入（F-2 由 runner 的 RUNNING 检查承担）。SCORE 排在 ENRICH 之后半小时，
+  // 让富化产出（aiConfidence 因子）可被评分消费；TREND 每小时全量快照。
+  const scoreTask = cron.schedule(env.INGEST_SCORE_CRON, () => {
+    void withIngestJob('SCORE', 'cron', () => container.importance.run()).catch(() => {})
+  })
+  const trendTask = cron.schedule(env.INGEST_TREND_CRON, () => {
+    void withIngestJob('TREND', 'cron', () => container.trend.run()).catch(() => {})
+  })
   const briefTask = cron.schedule(env.INGEST_BRIEF_CRON, () => {
     void withIngestJob('BRIEF', 'cron', () => container.brief.generateDraft(new Date())).catch(
       () => {},
     )
   })
-  tasks.push(fetchTask, enrichTask, briefTask)
+  tasks.push(fetchTask, enrichTask, scoreTask, trendTask, briefTask)
   logger.info(
-    { fetch: env.INGEST_FETCH_CRON, enrich: env.INGEST_ENRICH_CRON, brief: env.INGEST_BRIEF_CRON },
+    {
+      fetch: env.INGEST_FETCH_CRON,
+      enrich: env.INGEST_ENRICH_CRON,
+      score: env.INGEST_SCORE_CRON,
+      trend: env.INGEST_TREND_CRON,
+      brief: env.INGEST_BRIEF_CRON,
+    },
     'scheduler started',
   )
 }

@@ -24,9 +24,11 @@ const EnvSchema = z.object({
   AI_COST_PER_1K_IN: z.coerce.number().min(0).default(0),
   AI_COST_PER_1K_OUT: z.coerce.number().min(0).default(0),
 
-  // Ingest 抓取 / 简报
+  // Ingest 抓取 / 简报 / 评分 / 趋势（INTEL-SCHED：SCORE 排 ENRICH 后半小时窗口）
   INGEST_FETCH_CRON: z.string().default('*/30 * * * *'),
   INGEST_ENRICH_CRON: z.string().default('*/15 * * * *'),
+  INGEST_SCORE_CRON: z.string().default('15,45 * * * *'),
+  INGEST_TREND_CRON: z.string().default('5 * * * *'),
   INGEST_BRIEF_CRON: z.string().default('0 5 * * *'),
   WEB_PUBLIC_URL: z.string().url().default('http://127.0.0.1:3300'),
   INGEST_USER_AGENT: z.string().default('DigitalScopeIntelligenceBot/0.1'),
