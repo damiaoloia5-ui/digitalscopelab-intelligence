@@ -19,11 +19,12 @@ import { safe } from '@/lib/prisma'
 import { TagChip } from '@/components/badges'
 
 /**
- * Dashboard：终端式信号总览。
- * Phase 6.6.3：统计压缩为 Terminal rail；页面以「今日要点」（真实聚簇头名）开场。
- * Phase 6.6.4（I1/I2/I9）：事件区改为编号 Intelligence Wire 电报流（含原文外链、
- * 单源诚实标注、why-ranked）；侧栏改为开放 rail（最新简报 / 7D 趋势 sparkline /
- * SYSTEM / 实体 / 热标签），不再堆叠圆角面板。
+ * Dashboard：用户优先信号总览。
+ * Phase 6.6.3：统计压缩为 Terminal rail；Phase 6.6.4（I1/I2/I9）：事件区改为
+ * 编号 Intelligence Wire 电报流（含原文外链、单源诚实标注、why-ranked）；
+ * 侧栏为开放 rail（最新简报 / SYSTEM / 实体 / 热标签）。
+ * Round-2 §20 用户优先层级：今日要点开篇 → 趋势变化（主区块）→ Wire/信号流 +
+ * 实体探索侧栏 → 系统/DSTI 轨道移至页尾（透明度保留，不占首屏）。
  */
 export async function DashboardView({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const [stats, signals, events, entities, feed, tags, latestBrief, trends, ingestAt] =
@@ -61,48 +62,6 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
       <TickerStrip signals={signals} locale={locale} dict={dict} />
 
       <main className="mx-auto max-w-[1440px] px-6 py-8">
-        {/* Terminal rail：系统状态 + DSTI 校准态（开放轨道，仅上下发丝线） */}
-        <section
-          aria-label={dict.dashboard.statusAria}
-          className="border-y border-line font-mono text-[11px] uppercase tracking-wider text-text-faint"
-        >
-          <p className="flex flex-wrap items-center gap-x-5 gap-y-1 px-1 py-2">
-            <span className="text-accent">STATUS</span>
-            <span>
-              {dict.dashboard.stripSignals}{' '}
-              <span className="tabular-nums text-text-primary">
-                {formatCount(stats.published24h, locale)}
-              </span>
-            </span>
-            <span>
-              {dict.dashboard.stripCategories}{' '}
-              <span className="tabular-nums text-text-primary">
-                {formatCount(stats.activeCategories24h, locale)}
-              </span>
-            </span>
-            <span>
-              {dict.dashboard.stripEvents}{' '}
-              <span className="tabular-nums text-text-primary">
-                {formatCount(stats.eventCount48h, locale)}
-              </span>
-            </span>
-            <span>
-              {dict.dashboard.stripSources}{' '}
-              <span className="tabular-nums text-text-primary">
-                {formatCount(stats.activeSources, locale)}
-              </span>
-            </span>
-          </p>
-          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-dashed border-line/70 px-1 py-2">
-            <span>
-              <span className="text-accent">DSTI</span> · {dict.dashboard.dstiStrip}
-            </span>
-            <a className="text-accent hover:underline" href={localePath(locale, '/methodology')}>
-              {dict.dashboard.dstiMethodology} →
-            </a>
-          </p>
-        </section>
-
         {/* 今日要点：真实聚簇头名 + 判断依据徽章 + WHY 双层（I2：ranked 与 matters 分离） */}
         {lead ? (
           <a
@@ -198,6 +157,36 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
             </p>
           </section>
         )}
+
+        {/* §20 用户优先层级：趋势变化紧随今日要点（从侧栏提升为主区块） */}
+        <section className="mt-6 border-t border-line pt-4" aria-label={dict.dashboard.trendRail}>
+          <p className={railKicker}>{dict.dashboard.trendRail}</p>
+          {trends.length > 0 ? (
+            <ul className="mt-3 grid grid-cols-1 gap-x-10 gap-y-2 sm:grid-cols-2">
+              {trends.map((trend) => (
+                <li
+                  key={trend.topicSlug}
+                  className="flex items-center justify-between gap-3 border-b border-dashed border-line/60 pb-1.5 font-mono text-xs"
+                >
+                  <span className="min-w-0 flex-1 truncate text-text-secondary">{trend.label}</span>
+                  <TrendSparkline series={trend.series} delta={trend.delta} />
+                  {(trend.delta ?? 0) !== 0 && (
+                    <span
+                      className={`w-9 shrink-0 text-right tabular-nums ${
+                        (trend.delta ?? 0) > 0 ? 'text-accent' : 'text-text-faint'
+                      }`}
+                    >
+                      {(trend.delta ?? 0) > 0 ? '+' : ''}
+                      {Math.round(trend.delta ?? 0)}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2 font-mono text-[11px] text-text-faint">{dict.dashboard.trendEmpty}</p>
+          )}
+        </section>
 
         {/* 主体：Wire 电报流 + 信号流｜侧栏 rail */}
         <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[2fr_1fr]">
@@ -325,41 +314,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
               </section>
             )}
 
-            {trends.length > 0 ? (
-              <section className="border-t border-line pt-3">
-                <p className={railKicker}>{dict.dashboard.trendRail}</p>
-                <ul className="mt-2 space-y-1.5">
-                  {trends.map((trend) => (
-                    <li
-                      key={trend.topicSlug}
-                      className="flex items-center justify-between gap-3 font-mono text-[11px]"
-                    >
-                      <span className="min-w-0 flex-1 truncate text-text-secondary">
-                        {trend.label}
-                      </span>
-                      <TrendSparkline series={trend.series} delta={trend.delta} />
-                      {(trend.delta ?? 0) !== 0 && (
-                        <span
-                          className={`w-8 shrink-0 text-right tabular-nums ${
-                            (trend.delta ?? 0) > 0 ? 'text-accent' : 'text-text-faint'
-                          }`}
-                        >
-                          {(trend.delta ?? 0) > 0 ? '+' : ''}
-                          {Math.round(trend.delta ?? 0)}
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : (
-              <section className="border-t border-line pt-3">
-                <p className={railKicker}>{dict.dashboard.trendRail}</p>
-                <p className="mt-2 font-mono text-[11px] text-text-faint">
-                  {dict.dashboard.trendEmpty}
-                </p>
-              </section>
-            )}
+            {/* §20：趋势已提升为主区块（今日要点之后）；侧栏不再重复 */}
 
             <section className="border-t border-line pt-3">
               <p className={railKicker}>{dict.dashboard.systemRail}</p>
@@ -412,6 +367,48 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
             )}
           </aside>
         </div>
+
+        {/* §20：系统状态 + DSTI 校准态下移至页尾（透明度保留，不再占据首屏） */}
+        <section
+          aria-label={dict.dashboard.statusAria}
+          className="mt-12 border-y border-line font-mono text-[11px] uppercase tracking-wider text-text-faint"
+        >
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-1 px-1 py-2">
+            <span className="text-accent">STATUS</span>
+            <span>
+              {dict.dashboard.stripSignals}{' '}
+              <span className="tabular-nums text-text-primary">
+                {formatCount(stats.published24h, locale)}
+              </span>
+            </span>
+            <span>
+              {dict.dashboard.stripCategories}{' '}
+              <span className="tabular-nums text-text-primary">
+                {formatCount(stats.activeCategories24h, locale)}
+              </span>
+            </span>
+            <span>
+              {dict.dashboard.stripEvents}{' '}
+              <span className="tabular-nums text-text-primary">
+                {formatCount(stats.eventCount48h, locale)}
+              </span>
+            </span>
+            <span>
+              {dict.dashboard.stripSources}{' '}
+              <span className="tabular-nums text-text-primary">
+                {formatCount(stats.activeSources, locale)}
+              </span>
+            </span>
+          </p>
+          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-dashed border-line/70 px-1 py-2">
+            <span>
+              <span className="text-accent">DSTI</span> · {dict.dashboard.dstiStrip}
+            </span>
+            <a className="text-accent hover:underline" href={localePath(locale, '/methodology')}>
+              {dict.dashboard.dstiMethodology} →
+            </a>
+          </p>
+        </section>
       </main>
     </div>
   )
