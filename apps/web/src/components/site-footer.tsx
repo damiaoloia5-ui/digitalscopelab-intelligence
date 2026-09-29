@@ -2,7 +2,12 @@ import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 import { localePath } from '@/lib/i18n/routing'
 
-const ECOSYSTEM_LINKS: Array<{ labelKey: keyof Dictionary['footer']; href: string }> = [
+import { EcoLinks } from './eco-links'
+
+const ECOSYSTEM_LINKS: ReadonlyArray<{
+  labelKey: keyof Dictionary['footer']
+  href: string
+}> = [
   { labelKey: 'main', href: 'https://digitalscopelab.com' },
   { labelKey: 'blog', href: 'https://blog.digitalscopelab.com' },
   { labelKey: 'diagram', href: 'https://diagram.digitalscopelab.com' },
@@ -16,15 +21,14 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           <p className="font-mono uppercase tracking-widest text-text-secondary">
             {dict.footer.ecosystem}
           </p>
-          <ul className="mt-2 space-y-1">
-            {ECOSYSTEM_LINKS.map((link) => (
-              <li key={link.href}>
-                <a className="hover:text-text-secondary" href={link.href}>
-                  {dict.footer[link.labelKey]}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {/* EcoLinks：localhost 运行时自动映射本地评审端口（生产行为不变） */}
+          <EcoLinks
+            className="mt-2 space-y-1"
+            links={ECOSYSTEM_LINKS.map((link) => ({
+              label: dict.footer[link.labelKey],
+              href: link.href,
+            }))}
+          />
         </div>
         <div>
           <p className="font-mono text-text-secondary">{dict.site.name}</p>
