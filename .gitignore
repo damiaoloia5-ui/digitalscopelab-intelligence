@@ -25,3 +25,6 @@ Thumbs.db
 .idea/
 .vscode/
 .mimosa/
+
+# Next.js 自动生成（dev/build 会翻转 .next 与 .next/dev 路径，不入库）
+apps/web/next-env.d.ts
