@@ -1,6 +1,6 @@
 {
   "name": "@dsl-intelligence/config",
-  "version": "0.1.0",
+  "version": "0.13.0",
   "private": true,
   "description": "共享 tsconfig / 工程基座（各 app 以相对路径 extends 引用）"
 }

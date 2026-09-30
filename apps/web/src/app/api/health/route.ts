@@ -7,7 +7,7 @@ export function GET() {
   const body: HealthResponse = {
     status: 'ok',
     service: 'dsl-intelligence-web',
-    version: '0.1.0',
+    version: '0.13.0',
     uptimeSeconds: Math.round(process.uptime()),
     timestamp: new Date().toISOString(),
   }
