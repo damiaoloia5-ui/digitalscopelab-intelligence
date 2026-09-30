@@ -184,7 +184,9 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
               ))}
             </ul>
           ) : (
-            <p className="mt-2 font-mono text-[11px] text-text-faint">{dict.dashboard.trendEmpty}</p>
+            <p className="mt-2 font-mono text-[11px] text-text-faint">
+              {dict.dashboard.trendEmpty}
+            </p>
           )}
         </section>
 
