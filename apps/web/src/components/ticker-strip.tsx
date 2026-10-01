@@ -15,7 +15,7 @@ export function TickerStrip({
   const active = signals.filter((s) => s.count24h > 0)
   return (
     <div className="border-b border-line bg-bg-raised/60">
-      <div className="mx-auto flex h-8 max-w-[1440px] items-center gap-4 overflow-x-auto px-6 font-mono text-[11px]">
+      <div className="mx-auto flex h-8 max-w-[1440px] items-center gap-4 overflow-x-auto px-6 font-mono text-[13px]">
         <span className="shrink-0 uppercase tracking-wider text-text-faint">
           {dict.ticker.label}
         </span>

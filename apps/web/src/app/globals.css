@@ -20,6 +20,14 @@
   --font-display: var(--font-space-grotesk), 'Noto Sans SC', 'PingFang SC', sans-serif;
   --font-sans: var(--font-inter), 'Noto Sans SC', 'PingFang SC', sans-serif;
   --font-mono: var(--font-ibm-plex-mono), ui-monospace, 'SF Mono', Consolas, monospace;
+
+  /* 查验 #3 字号提档：重定义 Tailwind 字号标尺，全站 text-xs/sm/base 一处放大 */
+  --text-xs: 0.8125rem; /* 12 → 13 */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem; /* 14 → 15 */
+  --text-sm--line-height: 1.65;
+  --text-base: 1.0625rem; /* 16 → 17 */
+  --text-base--line-height: 1.75;
 }
 
 body {

@@ -55,7 +55,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
       : locale === 'zh-CN'
         ? lead.representative.category?.nameZh
         : lead.representative.category?.nameEn
-  const railKicker = 'font-mono text-[11px] uppercase tracking-widest text-text-faint'
+  const railKicker = 'font-mono text-[13px] uppercase tracking-widest text-text-faint'
 
   return (
     <div>
@@ -68,14 +68,14 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
             href={localePath(locale, `/signals/${lead.representative.id}`)}
             className="mt-6 block rounded border border-accent/30 bg-bg-raised p-6 transition-colors hover:border-accent/60"
           >
-            <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-widest text-text-faint">
+            <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[13px] uppercase tracking-widest text-text-faint">
               <span className="text-accent">{dict.dashboard.leadKicker}</span>
               <span>{formatRelative(lead.representative.publishedAt, locale)}</span>
             </p>
             <h1 className="mt-3 font-display text-2xl font-semibold leading-snug text-text-primary">
               {lead.representative.title}
             </h1>
-            <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[10.5px] text-text-faint">
+            <p className="mt-3 flex flex-wrap items-center gap-2 font-mono text-[12.5px] text-text-faint">
               {lead.representative.importanceScore !== null && (
                 <span className="rounded border border-line/80 px-1.5 py-0.5">
                   {dict.common.importance}{' '}
@@ -123,7 +123,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
             </p>
             {lead.representative.importance && (
               <p className="mt-4 text-sm leading-relaxed text-text-secondary">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">
+                <span className="font-mono text-[13px] uppercase tracking-wider text-text-faint">
                   {dict.dashboard.whyRankedKicker} ·{' '}
                 </span>
                 {lead.representative.importance.reason ??
@@ -138,7 +138,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
               </p>
             )}
             <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">
+              <span className="font-mono text-[13px] uppercase tracking-wider text-text-faint">
                 {dict.dashboard.whyMattersKicker} ·{' '}
               </span>
               {lead.representative.summaryShort ?? (
@@ -184,7 +184,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
               ))}
             </ul>
           ) : (
-            <p className="mt-2 font-mono text-[11px] text-text-faint">
+            <p className="mt-2 font-mono text-[13px] text-text-faint">
               {dict.dashboard.trendEmpty}
             </p>
           )}
@@ -221,7 +221,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[10.5px] uppercase tracking-wider text-text-faint">
+                          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[12.5px] uppercase tracking-wider text-text-faint">
                             <span>{formatRelative(rep.publishedAt, locale)}</span>
                             <span>
                               {rep.source.name} · {rep.source.tier}
@@ -233,7 +233,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
                           >
                             {rep.title}
                           </a>
-                          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[10.5px] text-text-faint">
+                          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[12.5px] text-text-faint">
                             {rep.importanceScore !== null && (
                               <span>
                                 {dict.common.importance}{' '}
@@ -262,7 +262,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
                           href={rep.url}
                           target="_blank"
                           rel="noopener noreferrer nofollow"
-                          className="shrink-0 font-mono text-[10.5px] text-text-faint hover:text-accent"
+                          className="shrink-0 font-mono text-[12.5px] text-text-faint hover:text-accent"
                         >
                           ↗
                         </a>
@@ -311,7 +311,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
                   className="mt-2 flex items-baseline justify-between gap-3 hover:text-accent"
                 >
                   <span className="font-mono text-sm text-accent">{latestBrief.briefDate}</span>
-                  <span className="font-mono text-[11px] text-text-faint">{dict.daily.view} →</span>
+                  <span className="font-mono text-[13px] text-text-faint">{dict.daily.view} →</span>
                 </a>
               </section>
             )}
@@ -320,7 +320,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
 
             <section className="border-t border-line pt-3">
               <p className={railKicker}>{dict.dashboard.systemRail}</p>
-              <ul className="mt-2 space-y-1 font-mono text-[11px] text-text-faint">
+              <ul className="mt-2 space-y-1 font-mono text-[13px] text-text-faint">
                 {ingestAt && (
                   <li>
                     {dict.dashboard.systemLastIngest}{' '}
@@ -344,7 +344,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
                   {entities.map((entity) => (
                     <span key={entity.id} className="inline-flex items-center gap-1.5">
                       <EntityChip name={entity.name} type={entity.type} />
-                      <span className="font-mono text-[10px] text-text-faint">
+                      <span className="font-mono text-[12.5px] text-text-faint">
                         {entity.articleCount}
                       </span>
                     </span>
@@ -373,7 +373,7 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
         {/* §20：系统状态 + DSTI 校准态下移至页尾（透明度保留，不再占据首屏） */}
         <section
           aria-label={dict.dashboard.statusAria}
-          className="mt-12 border-y border-line font-mono text-[11px] uppercase tracking-wider text-text-faint"
+          className="mt-12 border-y border-line font-mono text-[13px] uppercase tracking-wider text-text-faint"
         >
           <p className="flex flex-wrap items-center gap-x-5 gap-y-1 px-1 py-2">
             <span className="text-accent">STATUS</span>

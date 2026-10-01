@@ -92,7 +92,7 @@ export async function BriefDetailView({
             aria-label={dict.daily.briefIndex}
             className="sticky top-8 border-t border-line pt-3"
           >
-            <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+            <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
               {dict.daily.briefIndex}
             </p>
             <ul className="mt-3 space-y-2">
@@ -100,7 +100,7 @@ export async function BriefDetailView({
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className="flex items-baseline gap-2 font-mono text-[11px] text-text-faint hover:text-accent"
+                    className="flex items-baseline gap-2 font-mono text-[13px] text-text-faint hover:text-accent"
                   >
                     <span className="tabular-nums">{item.number}</span>
                     <span className="min-w-0 truncate">{item.label}</span>
@@ -113,7 +113,7 @@ export async function BriefDetailView({
         <main className="max-w-[780px] py-10">
           {/* 刊头：报头式双规线（粗+细）+ 日期 + 内联指标（无盒） */}
           <header>
-            <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-widest text-text-faint">
+            <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[13px] uppercase tracking-widest text-text-faint">
               <span className="text-accent">{dict.daily.issuePrefix}</span>
               {brief.metricsSnapshot && (
                 <span>
@@ -166,7 +166,7 @@ export async function BriefDetailView({
                     .filter((id) => refMap.has(id))
                     .map((id, refIndex) => (
                       <li key={id} className="flex items-baseline gap-2.5 text-sm">
-                        <span className="w-5 shrink-0 text-right font-mono text-[11px] tabular-nums text-text-faint">
+                        <span className="w-5 shrink-0 text-right font-mono text-[13px] tabular-nums text-text-faint">
                           {String(refIndex + 1).padStart(2, '0')}
                         </span>
                         <a
@@ -190,7 +190,7 @@ export async function BriefDetailView({
                   <div key={insight.id} className="border-l-2 border-signal-neutral/60 pl-4">
                     <div className="flex items-center gap-2">
                       <EditorBadge label={dict.insightKinds[insight.kind]} />
-                      <span className="font-mono text-[10px] text-text-faint">
+                      <span className="font-mono text-[12.5px] text-text-faint">
                         {insight.authorName}
                       </span>
                     </div>

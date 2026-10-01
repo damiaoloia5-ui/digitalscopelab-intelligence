@@ -10,7 +10,7 @@ export function MethodologyView({ dict, updated }: { dict: Dictionary; updated: 
   ]
   return (
     <main className="mx-auto max-w-[760px] px-6 py-10">
-      <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">METHODOLOGY</p>
+      <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">METHODOLOGY</p>
       <h1 className="mt-2 font-display text-2xl font-semibold text-text-primary">
         {dict.methodology.title}
       </h1>

@@ -19,7 +19,7 @@ export function SectionHeader({
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
         {kicker && (
-          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
             {kicker}
           </p>
         )}

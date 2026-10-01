@@ -56,7 +56,7 @@ export function ImportancePanel({
   return (
     <div
       id={id}
-      className="mt-2 space-y-2.5 rounded border border-line bg-bg-raised/60 px-3 py-3 font-mono text-[11px] leading-relaxed text-text-secondary"
+      className="mt-2 space-y-2.5 rounded border border-line bg-bg-raised/60 px-3 py-3 font-mono text-[13px] leading-relaxed text-text-secondary"
     >
       {/* 第一层：可扫描判断徽章（真实字段推导） */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
@@ -148,7 +148,7 @@ export function SignalRow({
   return (
     <article className="border-b border-line px-2 py-3.5 hover:bg-bg-raised/50">
       <div className="flex items-start gap-4">
-        <time className="mt-0.5 w-24 shrink-0 font-mono text-[11px] text-text-faint">
+        <time className="mt-0.5 w-24 shrink-0 font-mono text-[13px] text-text-faint">
           {formatRelative(item.publishedAt, locale)}
         </time>
         <div className="min-w-0 flex-1">

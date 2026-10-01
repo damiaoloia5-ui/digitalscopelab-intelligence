@@ -42,7 +42,7 @@ export async function CategoryView({
   return (
     <>
       <main className="mx-auto max-w-[1440px] px-6 pt-10">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-accent">TOPIC</p>
+        <p className="font-mono text-[13px] uppercase tracking-widest text-accent">TOPIC</p>
         {/* 页面主标题 */}
         <h1 className="mt-2 font-display text-2xl font-semibold text-text-primary">
           {name}
@@ -56,7 +56,7 @@ export async function CategoryView({
 
         {/* 真实指标 inline rail（无统计卡） */}
         {metrics && (
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-2.5 font-mono text-[11px] uppercase tracking-wider text-text-faint">
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-2.5 font-mono text-[13px] uppercase tracking-wider text-text-faint">
             <span>
               {dict.categoryPage.metrics24h}{' '}
               <span className="tabular-nums text-text-primary">{metrics.count24h}</span>

@@ -96,7 +96,7 @@ export async function SignalsView({
 
       {/* 筛选条：分类链接 + 排序切换（链接式，服务端渲染） */}
       <div className="mb-4 flex flex-wrap items-center gap-2 border-y border-line py-3 text-xs">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">
+        <span className="font-mono text-[13px] uppercase tracking-wider text-text-faint">
           {dict.signals.filterCategory}
         </span>
         <a
@@ -114,7 +114,7 @@ export async function SignalsView({
             {locale === 'zh-CN' ? c.nameZh : c.nameEn}
           </a>
         ))}
-        <span className="ml-auto flex items-center gap-1 font-mono text-[11px]">
+        <span className="ml-auto flex items-center gap-1 font-mono text-[13px]">
           <a
             href={buildHref({ sort: 'importance' })}
             className={`rounded px-2 py-1 ${sort !== 'recent' ? 'text-accent' : 'text-text-faint hover:text-text-secondary'}`}
@@ -135,7 +135,7 @@ export async function SignalsView({
         <div>
           {result.items.length > 0 ? (
             <>
-              <p className="mb-2 font-mono text-[11px] text-text-faint">
+              <p className="mb-2 font-mono text-[13px] text-text-faint">
                 {dict.common.total} {result.total} {dict.common.items}
               </p>
               <div className="border-t border-line">
@@ -172,7 +172,7 @@ export async function SignalsView({
         <aside className="space-y-6">
           {tags.length > 0 && (
             <section className="rounded border border-line bg-bg-raised p-5">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+              <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
                 {dict.signals.hotTags}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">

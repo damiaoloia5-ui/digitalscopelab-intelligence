@@ -68,7 +68,7 @@ export async function BriefView({
       {/* Phase 6.6.4：面包屑（内容网络入口之一） */}
       <nav
         aria-label="breadcrumb"
-        className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-text-faint"
+        className="flex flex-wrap items-center gap-2 font-mono text-[13px] text-text-faint"
       >
         <a href={localePath(locale, '/')} className="hover:text-accent">
           {dict.breadcrumb.home}
@@ -82,7 +82,7 @@ export async function BriefView({
       </nav>
 
       {/* 元信息栏 */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-4 font-mono text-[11px] text-text-faint">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-4 font-mono text-[13px] text-text-faint">
         <SourceBadge name={brief.source.name} tier={brief.source.tier} />
         <time>{formatDateTime(brief.publishedAt, locale)} UTC</time>
         <span>LANG {brief.language.toUpperCase()}</span>
@@ -108,10 +108,10 @@ export async function BriefView({
       {/* I3：CONTEXT · 事件上下文 + SOURCE · 来源（开放双栏，无盒） */}
       <section className="mt-6 grid grid-cols-1 gap-x-10 gap-y-5 border-y border-line py-4 md:grid-cols-2">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
             {dict.brief.contextKicker}
           </p>
-          <dl className="mt-2 space-y-1 font-mono text-[11px] text-text-faint">
+          <dl className="mt-2 space-y-1 font-mono text-[13px] text-text-faint">
             <div className="flex gap-2">
               <dt className="w-20 shrink-0">{dict.brief.metaPublished}</dt>
               <dd className="text-text-secondary">
@@ -138,10 +138,10 @@ export async function BriefView({
           </dl>
         </div>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
             {dict.brief.sourceKicker}
           </p>
-          <div className="mt-2 space-y-1.5 font-mono text-[11px]">
+          <div className="mt-2 space-y-1.5 font-mono text-[13px]">
             <a
               href={localePath(locale, `/sources/${brief.source.code}`)}
               className="text-text-secondary hover:text-accent"
@@ -165,13 +165,13 @@ export async function BriefView({
       {/* I3/I11：RANKING · 评分依据（真实 signals.importance，无则诚实空态） */}
       <section className="mt-6">
         <div className="flex items-center gap-3">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
             {dict.brief.rankingKicker}
           </p>
           <span className="h-px min-w-6 flex-1 bg-line" aria-hidden />
           <a
             href={localePath(locale, '/methodology')}
-            className="font-mono text-[11px] text-text-faint hover:text-accent"
+            className="font-mono text-[13px] text-text-faint hover:text-accent"
           >
             {dict.dashboard.dstiMethodology} →
           </a>
@@ -187,7 +187,7 @@ export async function BriefView({
             />
           </div>
         ) : (
-          <p className="mt-2 font-mono text-[11px] text-text-faint">
+          <p className="mt-2 font-mono text-[13px] text-text-faint">
             {dict.signals.importanceAiOff} · heuristic-v1
           </p>
         )}
@@ -196,7 +196,7 @@ export async function BriefView({
       {/* AI 摘要卡 */}
       <section className="mt-8 rounded border border-line bg-bg-raised p-5">
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
             {dict.brief.summaryTitle}
           </p>
           {brief.summaryShort && <AiBadge label={dict.common.aiGenerated} />}
@@ -225,11 +225,11 @@ export async function BriefView({
             ].map((block) => (
               <div key={block.label} className="rounded border border-line bg-bg-raised p-4">
                 <div className="flex items-center justify-between">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-text-faint">
+                  <p className="font-mono text-[13px] uppercase tracking-wider text-text-faint">
                     {block.label}
                   </p>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] text-text-faint">
+                    <span className="font-mono text-[12.5px] text-text-faint">
                       {dict.briefImpact.confidence} {(impact.confidence * 100).toFixed(0)}%
                     </span>
                     <AiBadge label={dict.common.aiGenerated} />
@@ -249,7 +249,7 @@ export async function BriefView({
                 <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-signal-neutral" />
                 <div className="flex-1">
                   <p className="text-sm leading-relaxed text-text-primary">{point.text}</p>
-                  <p className="mt-1.5 font-mono text-[10px] text-text-faint">
+                  <p className="mt-1.5 font-mono text-[12.5px] text-text-faint">
                     {dict.briefImpact.confidence} {(point.confidence * 100).toFixed(0)}%
                   </p>
                 </div>
@@ -273,7 +273,7 @@ export async function BriefView({
               >
                 <div className="flex items-center gap-2">
                   <EditorBadge label={dict.insightKinds[insight.kind]} />
-                  <span className="font-mono text-[10px] text-text-faint">
+                  <span className="font-mono text-[12.5px] text-text-faint">
                     {insight.authorName}
                   </span>
                 </div>
@@ -304,7 +304,7 @@ export async function BriefView({
       <section className="mt-8 border-t border-line pt-6">
         {brief.tags.length > 0 && (
           <div className="mb-5 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-text-faint">
+            <span className="font-mono text-[13px] uppercase tracking-wider text-text-faint">
               {dict.brief.metaTags}
             </span>
             {brief.tags.map((tag) => (
@@ -320,7 +320,7 @@ export async function BriefView({
         >
           {dict.brief.originalCta} ↗
         </a>
-        <p className="mt-3 text-center text-[11px] leading-relaxed text-text-faint">
+        <p className="mt-3 text-center text-[13px] leading-relaxed text-text-faint">
           {dict.brief.originalDisclaimer}
         </p>
       </section>
@@ -344,7 +344,7 @@ export async function BriefView({
             locale === 'zh-CN' ? 'zh' : 'en',
           )}
         </pre>
-        <p className="mt-1 font-mono text-[10px] text-text-faint">
+        <p className="mt-1 font-mono text-[12.5px] text-text-faint">
           {dict.devprompt.api}: <code>/api/devprompt/{brief.id}</code>
         </p>
       </section>
@@ -389,10 +389,10 @@ export async function BriefView({
               ))}
             </div>
             <div className="mt-4 border-t border-line pt-3">
-              <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+              <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
                 {dict.brief.timelineKicker}
               </p>
-              <ol className="mt-2 space-y-1.5 font-mono text-[11px]">
+              <ol className="mt-2 space-y-1.5 font-mono text-[13px]">
                 {[brief, ...clusterMates]
                   .slice()
                   .sort((a, b) => a.publishedAt.getTime() - b.publishedAt.getTime())

@@ -80,7 +80,7 @@ export async function RadarDetailView({
 
   return (
     <main className="mx-auto max-w-[860px] px-6 py-10">
-      <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+      <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
         {type === 'COMPANY' ? 'COMPANY RADAR' : 'TECHNOLOGY RADAR'}
       </p>
       <div className="mt-2 flex items-baseline justify-between gap-4">
@@ -121,11 +121,11 @@ export async function RadarDetailView({
                 href={localePath(locale, `/graph`)}
                 className="inline-flex items-center gap-1.5 rounded border border-line px-2 py-1 text-xs text-text-secondary hover:border-accent/40 hover:text-accent"
               >
-                <span className="font-mono text-[10px] text-signal-neutral">
+                <span className="font-mono text-[12.5px] text-signal-neutral">
                   {relation.direction === 'out' ? '→' : '←'}
                 </span>
                 {relation.name}
-                <span className="font-mono text-[10px] text-text-faint">
+                <span className="font-mono text-[12.5px] text-text-faint">
                   {dict.radar.kinds[relation.kind]}
                 </span>
               </a>
@@ -146,7 +146,7 @@ export async function RadarDetailView({
                 href={localePath(locale, `/signals/${article.id}`)}
                 className="flex items-center gap-4 border-b border-line px-2 py-3 hover:bg-bg-raised/50"
               >
-                <time className="w-20 shrink-0 font-mono text-[11px] text-text-faint">
+                <time className="w-20 shrink-0 font-mono text-[13px] text-text-faint">
                   {formatRelative(article.publishedAt, locale)}
                 </time>
                 <span className="truncate text-sm text-text-primary">{article.title}</span>
@@ -185,7 +185,7 @@ export async function GraphView({ locale, dict }: { locale: Locale; dict: Dictio
       ) : (
         <EmptyState title={dict.radar.graphEmpty} />
       )}
-      <p className="mt-6 text-[11px] text-text-faint">
+      <p className="mt-6 text-[13px] text-text-faint">
         {locale === 'zh-CN'
           ? '关系数据：种子知识网络 + AI 实体抽取持续挂接。'
           : 'Relations: seeded knowledge network, continuously extended by AI entity extraction.'}

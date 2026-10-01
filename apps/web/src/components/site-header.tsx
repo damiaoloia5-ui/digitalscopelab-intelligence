@@ -8,7 +8,7 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
     <header className="border-b border-line">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-4 min-w-0 sm:gap-6 sm:px-6">
         <a href={localePath(locale, '/')} className="flex items-center gap-2.5 min-w-0 shrink">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-accent/60 font-mono text-[10px] font-medium text-accent">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-accent/60 font-mono text-[12.5px] font-medium text-accent">
             DS
           </span>
           <span className="truncate font-display text-sm font-semibold tracking-wide">

@@ -35,7 +35,7 @@ export async function SourceView({
     <main className="mx-auto max-w-[900px] px-6 py-10">
       <nav
         aria-label="breadcrumb"
-        className="flex items-center gap-2 font-mono text-[11px] text-text-faint"
+        className="flex items-center gap-2 font-mono text-[13px] text-text-faint"
       >
         <a href={localePath(locale, '/')} className="hover:text-accent">
           {dict.breadcrumb.home}
@@ -46,7 +46,7 @@ export async function SourceView({
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <SourceBadge name={source.name} tier={source.tier} />
-        <span className="font-mono text-[11px] uppercase text-text-faint">
+        <span className="font-mono text-[13px] uppercase text-text-faint">
           {source.code} · LANG {source.language.toUpperCase()}
         </span>
       </div>
@@ -55,7 +55,7 @@ export async function SourceView({
       <p className="mt-1 text-sm text-text-secondary">{dict.sources.subtitle}</p>
 
       {/* 真实指标 inline rail */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-2.5 font-mono text-[11px] uppercase tracking-wider text-text-faint">
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-2.5 font-mono text-[13px] uppercase tracking-wider text-text-faint">
         <span>
           {dict.sources.articlesCollected}{' '}
           <span className="tabular-nums text-text-primary">{source.publishedCount}</span>
@@ -80,10 +80,10 @@ export async function SourceView({
 
       {source.categories.length > 0 && (
         <section className="mt-8">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
             {dict.sources.categoriesCovered}
           </p>
-          <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 font-mono text-[11px]">
+          <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 font-mono text-[13px]">
             {source.categories.map((category) => (
               <li key={category.slug} className="flex items-baseline gap-2">
                 <a
@@ -101,7 +101,7 @@ export async function SourceView({
 
       {recent.length > 0 && (
         <section className="mt-8">
-          <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+          <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
             {dict.sources.recentFromSource}
           </p>
           <div className="mt-2 border-t border-line">

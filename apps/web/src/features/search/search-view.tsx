@@ -78,7 +78,7 @@ export async function SearchView({
           {dict.search.submit}
         </button>
       </form>
-      <p className="mt-2 text-[11px] text-text-faint">{dict.search.hint}</p>
+      <p className="mt-2 text-[13px] text-text-faint">{dict.search.hint}</p>
 
       {result && (
         <div className="mt-8 space-y-10">
@@ -96,7 +96,7 @@ export async function SearchView({
                     className="block border-b border-line px-2 py-3.5 hover:bg-bg-raised/50"
                   >
                     <p className="text-sm text-text-primary">{hit.title}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] text-text-faint">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[13px] text-text-faint">
                       <span>
                         {hit.source.name} · {hit.source.tier}
                       </span>
@@ -148,17 +148,17 @@ export async function SearchView({
             )}
           </section>
 
-          <p className="font-mono text-[11px] text-text-faint">{dict.search.groupTrendsPending}</p>
+          <p className="font-mono text-[13px] text-text-faint">{dict.search.groupTrendsPending}</p>
         </div>
       )}
 
       {/* I12：真实探索入口（无查询或零结果时） */}
       {showExplore && (
         <section className="mt-10 border-t border-line pt-4">
-          <p className="font-mono text-[11px] text-text-faint">{dict.search.emptyExplore}</p>
+          <p className="font-mono text-[13px] text-text-faint">{dict.search.emptyExplore}</p>
           <div className="mt-3 grid grid-cols-1 gap-8 md:grid-cols-2">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+              <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
                 {dict.search.trendingCategories}
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -170,13 +170,13 @@ export async function SearchView({
                     >
                       {locale === 'zh-CN' ? category.nameZh : category.nameEn}
                     </a>
-                    <span className="font-mono text-[11px] text-text-faint">→</span>
+                    <span className="font-mono text-[13px] text-text-faint">→</span>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-widest text-text-faint">
+              <p className="font-mono text-[13px] uppercase tracking-widest text-text-faint">
                 {dict.search.recentSignals}
               </p>
               <div className="mt-1 border-t border-line">

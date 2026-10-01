@@ -12,7 +12,7 @@ const TIER_DOT: Record<string, string> = {
 
 export function SourceBadge({ name, tier }: { name: string; tier: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-[11px]">
+    <span className="inline-flex items-center gap-1.5 font-mono text-[13px]">
       <span className={`h-1.5 w-1.5 rounded-full ${TIER_DOT[tier] ?? 'bg-text-faint'}`} />
       <span className={TIER_CLASSES[tier] ?? 'text-text-faint'}>
         {name}
@@ -27,7 +27,7 @@ export function CategoryChip({ slug, name, href }: { slug: string; name: string;
     <a
       href={href}
       data-slug={slug}
-      className="rounded-sm border border-line px-1.5 py-0.5 text-[11px] text-text-secondary hover:border-accent/50 hover:text-accent"
+      className="rounded-sm border border-line px-1.5 py-0.5 text-[13px] text-text-secondary hover:border-accent/50 hover:text-accent"
     >
       {name}
     </a>
@@ -39,7 +39,7 @@ export function TagChip({ slug, href }: { slug: string; href: string }) {
     <a
       href={href}
       data-slug={slug}
-      className="rounded-sm bg-accent/10 px-1.5 py-0.5 font-mono text-[11px] text-accent/90 hover:bg-accent/20"
+      className="rounded-sm bg-accent/10 px-1.5 py-0.5 font-mono text-[13px] text-accent/90 hover:bg-accent/20"
     >
       #{slug}
     </a>
@@ -48,7 +48,7 @@ export function TagChip({ slug, href }: { slug: string; href: string }) {
 
 export function AiBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-sm border border-accent/40 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-accent/90">
+    <span className="inline-flex items-center gap-1 rounded-sm border border-accent/40 px-1.5 py-0.5 font-mono text-[12.5px] uppercase tracking-wider text-accent/90">
       <span aria-hidden>◆</span>
       {label}
     </span>
@@ -58,7 +58,7 @@ export function AiBadge({ label }: { label: string }) {
 /** 人工洞察标识（Human Insight Layer）：与 AIBadge 视觉对偶——琥珀描边 */
 export function EditorBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-sm border border-signal-neutral/50 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-signal-neutral">
+    <span className="inline-flex items-center gap-1 rounded-sm border border-signal-neutral/50 px-1.5 py-0.5 font-mono text-[12.5px] uppercase tracking-wider text-signal-neutral">
       <span aria-hidden>✎</span>
       {label}
     </span>
@@ -76,7 +76,7 @@ const ENTITY_TYPE_LABEL: Record<string, string> = {
 export function EntityChip({ name, type }: { name: string; type: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded border border-line px-2 py-1 text-xs text-text-secondary">
-      <span className="font-mono text-[10px] text-signal-neutral">
+      <span className="font-mono text-[12.5px] text-signal-neutral">
         {ENTITY_TYPE_LABEL[type] ?? 'ET'}
       </span>
       {name}
