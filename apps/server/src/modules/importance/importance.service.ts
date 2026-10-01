@@ -63,9 +63,15 @@ export class ImportanceService {
       ]),
     )
 
-    // AI IMPACT 置信度（最新成功分析）
+    // AI IMPACT 置信度（最新成功分析）。
+    // 服务器内存优化轮：限定在本批文章（articleId IN），此前为全表加载
+    // （历史分析含完整 output JSON，随时间无界增长）
     const impacts = await this.prisma.aiAnalysis.findMany({
-      where: { kind: 'IMPACT', status: { not: 'FAILED' } },
+      where: {
+        kind: 'IMPACT',
+        status: { not: 'FAILED' },
+        articleId: { in: articles.map((a) => a.id) },
+      },
       select: { articleId: true, output: true, createdAt: true },
       orderBy: { createdAt: 'desc' },
     })
@@ -76,6 +82,10 @@ export class ImportanceService {
       if (typeof confidence === 'number') impactConfidence.set(row.articleId, confidence)
     }
 
+    // 服务器内存优化轮：逐条 UPDATE（最多 1000 次串行往返/每轮，cron 每日多次）
+    // 改为按「评分结果签名」分组批量 updateMany——同签名文章共享一次写。
+    // 评分输入仅四因子，实际签名数通常为个位到几十，写入次数下降 1-2 个数量级。
+    const updateGroups = new Map<string, { ids: number[]; score: number; signals: unknown }>()
     for (const article of articles) {
       try {
         const cluster = clusterCounts.get(article.clusterKey!)
@@ -85,22 +95,34 @@ export class ImportanceService {
           publishedAt: article.publishedAt,
           aiConfidence: impactConfidence.get(article.id) ?? null,
         })
-        await this.prisma.article.update({
-          where: { id: article.id },
-          data: {
-            importanceScore: signals.score,
-            // Prisma Json 输入要求可索引类型；ImportanceSignals 为严格接口 → 结构化转型
-            signals: {
-              importance: signals as unknown as Prisma.InputJsonValue,
-            },
-            // 红线（D3/F-0）：评分只写分析元数据，绝不写 status/statusChangedAt——
-            // PUBLISHED 仅可经人工/Admin 发布流（nextArticleStatus：ENRICHED→PUBLISHED）达成。
-          },
-        })
+        const key = `${signals.score}|${JSON.stringify(signals)}`
+        const group = updateGroups.get(key)
+        if (group === undefined) {
+          updateGroups.set(key, { ids: [article.id], score: signals.score, signals })
+        } else {
+          group.ids.push(article.id)
+        }
         stats.scored += 1
       } catch (err) {
         stats.failed += 1
         logger.warn({ err, articleId: article.id }, 'score: article failed')
+      }
+    }
+    for (const { ids, score, signals } of updateGroups.values()) {
+      try {
+        await this.prisma.article.updateMany({
+          where: { id: { in: ids } },
+          data: {
+            importanceScore: score,
+            // Prisma Json 输入要求可索引类型；ImportanceSignals 为严格接口 → 结构化转型
+            signals: { importance: signals as unknown as Prisma.InputJsonValue },
+            // 红线（D3/F-0）：评分只写分析元数据，绝不写 status/statusChangedAt——
+            // PUBLISHED 仅可经人工/Admin 发布流（nextArticleStatus：ENRICHED→PUBLISHED）达成。
+          },
+        })
+      } catch (err) {
+        stats.failed += Math.min(ids.length, stats.scored)
+        logger.warn({ err, count: ids.length }, 'score: batch update failed')
       }
     }
     return stats

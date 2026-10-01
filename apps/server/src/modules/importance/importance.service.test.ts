@@ -25,7 +25,7 @@ interface StubArticle {
 
 class MemoryScorePrisma {
   articles: StubArticle[]
-  /** 捕获全部 article.update 载荷（不变量断言的取证面） */
+  /** 捕获全部 article.update/updateMany 载荷（不变量断言的取证面） */
   updates: Array<{ where: { id: number }; data: Record<string, unknown> }> = []
 
   constructor(articles: StubArticle[]) {
@@ -76,6 +76,16 @@ class MemoryScorePrisma {
         }
       }
       return target
+    },
+    // 服务器内存优化轮：批量写路径——按签名分组 updateMany（展开为等价逐条取证）
+    updateMany: async (args: {
+      where: { id: { in: number[] } }
+      data: Record<string, unknown>
+    }) => {
+      for (const id of args.where.id.in) {
+        await this.article.update({ where: { id }, data: args.data })
+      }
+      return { count: args.where.id.in.length }
     },
   }
 

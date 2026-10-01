@@ -17,8 +17,9 @@ export class PrismaEnrichRepository implements EnrichRepository {
   }
 
   async listArticlesForEnrich(limit: number): Promise<ArticleForEnrich[]> {
-    // T1 优先（预算护栏的一部分：高质量源先富化）
-    const tierOrder = { T1: 1, T2: 2, T3: 3 } as const
+    // T1 优先（预算护栏的一部分：高质量源先富化）。
+    // 服务器内存优化轮：排序下推数据库（to-one 关系列 orderBy），直接取
+    // limit 条——此前拉 3×limit 行进内存做 JS 排序再截断，行数与内存均 3 倍
     const rows = await this.prisma.article.findMany({
       where: { status: 'INGESTED' },
       select: {
@@ -29,21 +30,18 @@ export class PrismaEnrichRepository implements EnrichRepository {
         categoryId: true,
         source: { select: { name: true, tier: true, defaultCategoryId: true } },
       },
-      take: limit * 3,
-      orderBy: { publishedAt: 'desc' },
+      take: limit,
+      orderBy: [{ source: { tier: 'asc' } }, { publishedAt: 'desc' }],
     })
-    return rows
-      .sort((a, b) => tierOrder[a.source.tier] - tierOrder[b.source.tier])
-      .slice(0, limit)
-      .map((row) => ({
-        id: row.id,
-        title: row.title,
-        language: row.language,
-        contentExtract: row.contentExtract,
-        sourceName: row.source.name,
-        sourceTier: row.source.tier,
-        defaultCategoryId: row.source.defaultCategoryId,
-      }))
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      language: row.language,
+      contentExtract: row.contentExtract,
+      sourceName: row.source.name,
+      sourceTier: row.source.tier,
+      defaultCategoryId: row.source.defaultCategoryId,
+    }))
   }
 
   async hasOkAnalysis(
