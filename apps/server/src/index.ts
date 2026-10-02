@@ -1,3 +1,5 @@
+import './config/env-load'
+
 import { createApp } from './app'
 import { getEnv } from './config/env'
 import { logger } from './lib/logger'
