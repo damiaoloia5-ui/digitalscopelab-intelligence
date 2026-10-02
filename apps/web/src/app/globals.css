@@ -71,6 +71,45 @@ pre {
   left: 0;
 }
 
+/* 平台站点公告横幅（生态级；文案来自平台管理→设置 siteNotice） */
+.platform-notice {
+  background-color: var(--color-bg-raised);
+  border-bottom: 1px solid rgb(77 163 255 / 35%);
+  color: var(--color-text-primary);
+  font-size: 13px;
+}
+
+.platform-notice__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 8px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.platform-notice__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.platform-notice__close {
+  flex: none;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.platform-notice__close:hover {
+  color: var(--color-text-primary);
+  background: rgb(77 163 255 / 12%);
+}
+
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
