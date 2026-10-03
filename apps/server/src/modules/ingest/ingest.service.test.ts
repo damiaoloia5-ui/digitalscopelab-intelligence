@@ -21,6 +21,10 @@ class MemoryIngestRepository implements IngestRepository {
   async listRecentTitles() {
     return this.articles.map((a) => ({ id: a.id, title: a.title, clusterKey: a.clusterKey }))
   }
+  // 每日限流：countCreatedSince 由 createArticle 自动满足（全量即当日全量）
+  async countCreatedSince() {
+    return this.articles.length
+  }
   async createArticle(input: CreateArticleInput) {
     const id = ++this.seq
     this.articles.push({ ...input, id })
@@ -124,6 +128,39 @@ describe('IngestService.runFetch', () => {
     }).runFetch()
     expect(stats.sourcesFailed).toBe(1)
     expect(stats.sourcesFetched).toBe(1)
+    expect(stats.created).toBe(3)
+  })
+
+  it('每日入库限流：额度用尽后跳过新条目且不误报失败（2026-10-03 进水量匹配加工能力）', async () => {
+    const repo = new MemoryIngestRepository()
+    repo.sources = [makeSource()]
+    const limited = new IngestService({
+      repo,
+      fetchXml: async () => rssXml,
+      fetchOptions: { timeoutMs: 1000, maxBytes: 1000, userAgent: 'test' },
+      now: () => new Date('2026-09-07T12:00:00Z'),
+      dailyCreateLimit: 2,
+    })
+    const stats = await limited.runFetch()
+
+    // fixture 有 3 条新条目，额度 2 → 只入库 2，剩 1 条计 throttled
+    expect(stats.created).toBe(2)
+    expect(stats.throttled).toBe(1)
+    expect(stats.sourcesFailed).toBe(0)
+    expect(repo.articles).toHaveLength(2)
+
+    // 第二轮：全部条目要么已入库（dup）要么被限流（throttled），零新增
+    const second = await limited.runFetch()
+    expect(second.created).toBe(0)
+    expect(second.throttled).toBe(1)
+    expect(second.duplicated).toBe(2)
+  })
+
+  it('dailyCreateLimit=0（默认）不限流，行为与旧版一致', async () => {
+    const repo = new MemoryIngestRepository()
+    repo.sources = [makeSource()]
+    const stats = await makeService(repo, async () => rssXml).runFetch()
+    expect(stats.throttled).toBe(0)
     expect(stats.created).toBe(3)
   })
 })

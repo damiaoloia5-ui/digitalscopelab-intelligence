@@ -39,6 +39,8 @@ export interface IngestRepository {
   listDueSources(now: Date): Promise<SourceDue[]>
   findArticleIdByUrlHash(urlHash: string): Promise<number | null>
   listRecentTitles(hours: number, now: Date): Promise<ExistingArticleLite[]>
+  /** 当日已入库篇数（每日入库限流用；since=当日零点，与 AI 预算日界一致） */
+  countCreatedSince(since: Date): Promise<number>
   createArticle(input: CreateArticleInput): Promise<number>
   updateSourceFetchStatus(
     sourceId: number,

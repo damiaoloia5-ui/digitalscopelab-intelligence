@@ -84,6 +84,11 @@ export class PrismaIngestRepository implements IngestRepository {
     })
   }
 
+  async countCreatedSince(since: Date): Promise<number> {
+    // Article 以 fetchedAt 为入库时间（无 createdAt 列）
+    return this.prisma.article.count({ where: { fetchedAt: { gte: since } } })
+  }
+
   async createArticle(input: CreateArticleInput): Promise<number> {
     const article = await this.prisma.article.create({
       data: {

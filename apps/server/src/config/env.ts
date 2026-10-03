@@ -35,6 +35,9 @@ const EnvSchema = z.object({
   INGEST_TIMEOUT_MS: z.coerce.number().int().default(15_000),
   INGEST_MAX_BYTES: z.coerce.number().int().default(2_000_000),
   INGEST_ENRICH_BATCH: z.coerce.number().int().min(1).max(100).default(20),
+  // 每日入库上限（2026-10-03 用户裁定：进水量匹配 AI 加工能力，避免积压）；
+  // 0 = 不限（默认）。与 AI_DAILY_TOKEN_BUDGET 同一日界（服务器本地零点）。
+  INGEST_DAILY_CREATE_LIMIT: z.coerce.number().int().min(0).default(0),
   // 自动驾驶（2026-10-03 用户裁定）：true = ENRICHED 文章与每日简报在流水线内
   // 自动发布（AutoPublishService / brief.publish），无需人工确认；
   // false = 维持 F-0 手动发布模式（默认，评审/开发环境不变）。

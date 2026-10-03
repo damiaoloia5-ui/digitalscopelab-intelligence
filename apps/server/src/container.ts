@@ -71,6 +71,7 @@ export function getContainer(): Container {
         maxBytes: env.INGEST_MAX_BYTES,
         userAgent: env.INGEST_USER_AGENT,
       },
+      dailyCreateLimit: env.INGEST_DAILY_CREATE_LIMIT,
     }),
     enrich: new EnrichService({
       repo: enrichRepo,

@@ -12,6 +12,8 @@ export interface FetchStats {
   duplicated: number
   nearDuplicated: number
   sourcesFailed: number
+  /** 每日入库限流：当日额度用尽后被跳过的新条目数（次日自动恢复，条目仍留在源里） */
+  throttled: number
 }
 
 export interface IngestServiceDeps {
@@ -22,6 +24,8 @@ export interface IngestServiceDeps {
   now?: () => Date
   /** 近似重复的回看窗口（小时） */
   nearDupWindowHours?: number
+  /** 每日入库上限（2026-10-03 用户裁定：进水量匹配 AI 加工能力；0=不限） */
+  dailyCreateLimit?: number
 }
 
 /**
@@ -44,7 +48,14 @@ export class IngestService {
       duplicated: 0,
       nearDuplicated: 0,
       sourcesFailed: 0,
+      throttled: 0,
     }
+
+    // 每日入库限流：与 AI 预算同一日界（服务器本地零点），额度跨 FETCH 轮共享
+    const dailyLimit = this.deps.dailyCreateLimit ?? 0
+    const now = this.now()
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    let createdToday = dailyLimit > 0 ? await this.deps.repo.countCreatedSince(startOfDay) : 0
 
     const sources = await this.deps.repo.listDueSources(this.now())
     stats.sourcesDue = sources.length
@@ -69,6 +80,11 @@ export class IngestService {
               stats.duplicated += 1
               continue
             }
+            // 每日额度用尽：跳过入库（不误报失败；条目留在源里，次日额度恢复可再入）
+            if (dailyLimit > 0 && createdToday >= dailyLimit) {
+              stats.throttled += 1
+              continue
+            }
             // Phase 6.5.3：多源同事件**照常入库**并归入既有簇（原始 Article 永远保留；
             // Event/聚簇只是展示与判断层）。近重复判定沿用 Jaccard 阈值（dedup.ts）。
             const nearDup = recentTitles.find((r) => isNearDuplicateTitle(r.title, item.title))
@@ -91,6 +107,7 @@ export class IngestService {
             })
             recentTitles.push({ id: -1, title: item.title, clusterKey })
             stats.created += 1
+            createdToday += 1
           } catch (err) {
             failures += 1
             logger.warn({ err, source: source.code, url: item.url }, 'ingest: item failed')
