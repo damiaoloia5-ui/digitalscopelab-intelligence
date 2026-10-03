@@ -5,7 +5,7 @@ import { PageQuerySchema } from '@dsl-intelligence/shared'
 import { getEnv } from '../../config/env'
 import { requireServiceToken } from '../../middleware/service-token'
 import { withIngestJob } from '../jobs/runner'
-import { getContainer } from '../../container'
+import { getContainer, runBriefPipeline, runEnrichPipeline } from '../../container'
 import {
   AdminServiceError,
   InsightBodySchema,
@@ -93,7 +93,7 @@ export function createAdminRouter(): Router {
         return
       }
       if (kind === 'ENRICH') {
-        res.json(await withIngestJob('ENRICH', triggeredBy, () => container.enrich.run()))
+        res.json(await withIngestJob('ENRICH', triggeredBy, () => runEnrichPipeline(container)))
         return
       }
       if (kind === 'TREND') {
@@ -105,11 +105,7 @@ export function createAdminRouter(): Router {
         return
       }
       if (kind === 'BRIEF') {
-        res.json(
-          await withIngestJob('BRIEF', triggeredBy, () =>
-            container.brief.generateDraft(new Date()),
-          ),
-        )
+        res.json(await withIngestJob('BRIEF', triggeredBy, () => runBriefPipeline(container)))
         return
       }
       res.status(400).json({

@@ -1,6 +1,6 @@
 import cron, { type ScheduledTask } from 'node-cron'
 import { getEnv } from './config/env'
-import { getContainer } from './container'
+import { getContainer, runBriefPipeline, runEnrichPipeline } from './container'
 import { logger } from './lib/logger'
 import { withIngestJob } from './modules/jobs/runner'
 
@@ -14,7 +14,9 @@ export function startScheduler(): void {
     void withIngestJob('FETCH', 'cron', () => container.ingest.runFetch()).catch(() => {})
   })
   const enrichTask = cron.schedule(env.INGEST_ENRICH_CRON, () => {
-    void withIngestJob('ENRICH', 'cron', () => container.enrich.run()).catch(() => {})
+    // 自动驾驶（2026-10-03 用户裁定）：ENRICH 步骤统一走 runEnrichPipeline——
+    // 旗标 INTELLIGENCE_AUTO_PUBLISH=true 时富化后自动发布（与手动触发同路径）。
+    void withIngestJob('ENRICH', 'cron', () => runEnrichPipeline(container)).catch(() => {})
   })
   // INTEL-SCHED（B3/F-1）：SCORE/TREND 调度补齐——与手动触发同业务路径
   // （container.importance.run / container.trend.run），经 withIngestJob 幂等锁
@@ -27,9 +29,8 @@ export function startScheduler(): void {
     void withIngestJob('TREND', 'cron', () => container.trend.run()).catch(() => {})
   })
   const briefTask = cron.schedule(env.INGEST_BRIEF_CRON, () => {
-    void withIngestJob('BRIEF', 'cron', () => container.brief.generateDraft(new Date())).catch(
-      () => {},
-    )
+    // 简报同样按旗标自动发布（runBriefPipeline：草稿 → PUBLISHED，含缓存失效）
+    void withIngestJob('BRIEF', 'cron', () => runBriefPipeline(container)).catch(() => {})
   })
   // INTEL-CLEANUP：每日 03:40 保留期清扫（避开 brief 05:00 与整点任务）
   const cleanupTask = cron.schedule('40 3 * * *', () => {

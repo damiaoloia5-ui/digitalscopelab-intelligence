@@ -35,6 +35,13 @@ const EnvSchema = z.object({
   INGEST_TIMEOUT_MS: z.coerce.number().int().default(15_000),
   INGEST_MAX_BYTES: z.coerce.number().int().default(2_000_000),
   INGEST_ENRICH_BATCH: z.coerce.number().int().min(1).max(100).default(20),
+  // 自动驾驶（2026-10-03 用户裁定）：true = ENRICHED 文章与每日简报在流水线内
+  // 自动发布（AutoPublishService / brief.publish），无需人工确认；
+  // false = 维持 F-0 手动发布模式（默认，评审/开发环境不变）。
+  INTELLIGENCE_AUTO_PUBLISH: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
 })
 
 export type Env = z.infer<typeof EnvSchema>
