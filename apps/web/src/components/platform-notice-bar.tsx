@@ -1,8 +1,8 @@
-"use client";
+'use client'
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
-import { toLocalEcoUrl } from "@/lib/eco-urls";
+import { toLocalEcoUrl } from '@/lib/eco-urls'
 
 /**
  * 平台站点公告横幅（生态级）：
@@ -12,32 +12,32 @@ import { toLocalEcoUrl } from "@/lib/eco-urls";
  * API 不可达时静默不渲染（非关键功能）。
  */
 
-const DISMISS_KEY = "dsl-platform-notice-dismissed";
+const DISMISS_KEY = 'dsl-platform-notice-dismissed'
 
 export function PlatformNoticeBar({ closeLabel }: { closeLabel: string }) {
-  const [notice, setNotice] = useState<string | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null)
+  const [dismissed, setDismissed] = useState(false)
 
   useEffect(() => {
     const url = toLocalEcoUrl(
-      "https://api.digitalscopelab.com/api/v1/site-config",
+      'https://api.digitalscopelab.com/api/v1/site-config',
       window.location.hostname,
-    );
+    )
     fetch(url, { signal: AbortSignal.timeout(4000) })
       .then(async (res) => {
-        const json = (await res.json()) as { data?: { siteNotice?: string } };
-        const text = json.data?.siteNotice?.trim();
+        const json = (await res.json()) as { data?: { siteNotice?: string } }
+        const text = json.data?.siteNotice?.trim()
         if (text !== undefined && text.length > 0) {
-          setNotice(text);
-          setDismissed(localStorage.getItem(DISMISS_KEY) === text);
+          setNotice(text)
+          setDismissed(localStorage.getItem(DISMISS_KEY) === text)
         }
       })
       .catch(() => {
         /* API 不可达时不展示（非关键功能） */
-      });
-  }, []);
+      })
+  }, [])
 
-  if (notice === null || dismissed) return null;
+  if (notice === null || dismissed) return null
 
   return (
     <div role="status" className="platform-notice">
@@ -49,13 +49,13 @@ export function PlatformNoticeBar({ closeLabel }: { closeLabel: string }) {
           className="platform-notice__close"
           aria-label={closeLabel}
           onClick={() => {
-            localStorage.setItem(DISMISS_KEY, notice);
-            setDismissed(true);
+            localStorage.setItem(DISMISS_KEY, notice)
+            setDismissed(true)
           }}
         >
           ✕
         </button>
       </div>
     </div>
-  );
+  )
 }

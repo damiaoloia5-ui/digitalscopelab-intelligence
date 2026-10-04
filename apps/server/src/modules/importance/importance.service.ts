@@ -34,7 +34,7 @@ export class ImportanceService {
         status: true,
         publishedAt: true,
         clusterKey: true,
-        source: { select: { tier: true } },
+        source: { select: { tier: true, reliabilityScore: true } },
       },
       take: 1000,
       orderBy: { publishedAt: 'desc' },
@@ -91,6 +91,7 @@ export class ImportanceService {
         const cluster = clusterCounts.get(article.clusterKey!)
         const signals = scoreImportance({
           sourceTier: article.source.tier as 'T1' | 'T2' | 'T3',
+          sourceReliability: article.source.reliabilityScore ?? null,
           sourceCount: cluster?.sourceCount ?? 1,
           publishedAt: article.publishedAt,
           aiConfidence: impactConfidence.get(article.id) ?? null,

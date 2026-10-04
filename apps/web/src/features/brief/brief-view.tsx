@@ -188,7 +188,7 @@ export async function BriefView({
           </div>
         ) : (
           <p className="mt-2 font-mono text-[13px] text-text-faint">
-            {dict.signals.importanceAiOff} · heuristic-v1
+            {dict.signals.importanceAiOff} · heuristic-v2
           </p>
         )}
       </section>

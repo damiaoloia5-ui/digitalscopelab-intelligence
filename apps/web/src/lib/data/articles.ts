@@ -3,7 +3,7 @@ import { getPrisma } from '../prisma'
 
 export type SortKey = 'importance' | 'recent'
 
-/** 重要度解读（Article.signals.importance，heuristic-v1 结构；服务端写入） */
+/** 重要度解读（Article.signals.importance，heuristic-v2 结构；服务端写入） */
 export interface ImportanceFactor {
   key: string
   detail: string

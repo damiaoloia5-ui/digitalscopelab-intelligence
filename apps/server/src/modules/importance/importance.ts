@@ -1,8 +1,10 @@
 /**
- * Importance 判断引擎 v1（Phase 6.5.2）。
+ * Importance 判断引擎 v2（Phase 6.5.2 · V0.14 #5 reliability 接入）。
  *
  * 确定性四因子（全部来自现有数据，可解释、可测试）：
- * 1. 来源层级——T1（官方源）+18 / T2（高质量媒体）+10 / T3 +4
+ * 1. 来源层级——T1（官方源）+18 / T2（高质量媒体）+10 / T3 +4；
+ *    源配置了 reliabilityScore（0–100）时按比例缩放本因子（T1×r80 → 14），
+ *    未配置（null）不缩放——运营观察期数据逐步生效，不强制回填
  * 2. 多源确认——独立来源数 2 家 +14、≥3 家 +22（1 家为 0；诚实：绝不虚标 multi-source）
  * 3. 时效衰减——<6h +20 / <24h +14 / <3d +8 / 更早 +0
  * 4. AI 影响置信——已 enrich 的 IMPACT confidence ∈ [0,1] 贡献 ×30（未分析为 0，不臆造）
@@ -11,7 +13,7 @@
  * confidence 相应降低——「Awaiting analysis」与「已分析」在 UI 上明确区分。
  */
 
-export const IMPORTANCE_MODEL_VERSION = 'heuristic-v1'
+export const IMPORTANCE_MODEL_VERSION = 'heuristic-v2'
 
 export type SourceTierCode = 'T1' | 'T2' | 'T3'
 
@@ -35,6 +37,8 @@ export interface ImportanceSignals {
 
 export interface ScoreInput {
   sourceTier: SourceTierCode
+  /** 源可靠性评分 0–100（Source.reliabilityScore；null=未评定，不缩放） */
+  sourceReliability?: number | null
   sourceCount: number
   publishedAt: Date
   now?: Date
@@ -48,10 +52,18 @@ export function scoreImportance(input: ScoreInput): ImportanceSignals {
   const now = input.now ?? new Date()
   const factors: ImportanceFactor[] = [{ key: 'base', detail: 'baseline', contribution: 20 }]
 
+  const tierPoints = TIER_POINTS[input.sourceTier] ?? 4
+  const reliability =
+    typeof input.sourceReliability === 'number'
+      ? Math.min(100, Math.max(0, input.sourceReliability))
+      : null
+  const tierContribution =
+    reliability === null ? tierPoints : Math.round(tierPoints * (reliability / 100))
   factors.push({
     key: 'sourceTier',
-    detail: input.sourceTier,
-    contribution: TIER_POINTS[input.sourceTier] ?? 4,
+    detail:
+      reliability === null ? input.sourceTier : `${input.sourceTier} × r${Math.round(reliability)}`,
+    contribution: tierContribution,
   })
 
   const multi = input.sourceCount >= 3 ? 22 : input.sourceCount === 2 ? 14 : 0

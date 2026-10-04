@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export type SummaryLocale = 'zh-CN' | 'en-US'
 
-export const SUMMARY_PROMPT_VERSION = 'sum-2026.09.2'
+export const SUMMARY_PROMPT_VERSION = 'sum-2026.10.1'
 
 /**
  * 摘要语言：简体中文（PRODUCT_PLAN §11——中文要点摘要是核心价值，
@@ -49,10 +49,15 @@ export function buildSummaryPrompt(input: SummaryInput): { system: string; user:
         language: input.language,
         excerpt: input.excerpt.slice(0, 3000),
       },
-      outputFormat: {
-        summary: '2-3 句简体中文摘要（≤300 字）',
-        keyPoints: [{ text: '要点（≤80 字）', confidence: '0..1' }],
-      },
+      outputFormat: en
+        ? {
+            summary: '2-3 sentence English summary (≤180 words)',
+            keyPoints: [{ text: 'key point (≤50 words)', confidence: '0..1' }],
+          }
+        : {
+            summary: '2-3 句简体中文摘要（≤300 字）',
+            keyPoints: [{ text: '要点（≤80 字）', confidence: '0..1' }],
+          },
     }),
   }
 }

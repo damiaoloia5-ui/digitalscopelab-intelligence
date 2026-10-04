@@ -12,6 +12,7 @@ import {
   InsightPatchSchema,
   ModerateBodySchema,
 } from './admin.service'
+import { SourceBodySchema, SourcePatchSchema } from './sources.service'
 
 const articleStatuses = ['INGESTED', 'ENRICHED', 'PUBLISHED', 'REJECTED', 'ARCHIVED'] as const
 
@@ -283,6 +284,56 @@ export function createAdminRouter(): Router {
         return
       }
       next(err)
+    }
+  })
+
+  // ---- Sources CRUD（V0.14 #4：sources 结束 seed-only）----
+
+  router.get('/sources', async (_req, res, next) => {
+    try {
+      res.json(await getContainer().sources.list())
+    } catch (err) {
+      next(err)
+    }
+  })
+
+  router.post('/sources', async (req, res, next) => {
+    try {
+      res.status(201).json(await getContainer().sources.create(SourceBodySchema.parse(req.body)))
+    } catch (err) {
+      if (err instanceof ZodError) {
+        res
+          .status(400)
+          .json({ error: { code: 'VALIDATION_ERROR', message: 'invalid source body' } })
+        return
+      }
+      mapServiceError(res, err, next)
+    }
+  })
+
+  router.patch('/sources/:id', async (req, res, next) => {
+    try {
+      const id = Number.parseInt(String(req.params.id), 10)
+      if (!Number.isInteger(id)) throw new AdminServiceError(400, 'VALIDATION_ERROR', 'invalid id')
+      res.json(await getContainer().sources.update(id, SourcePatchSchema.parse(req.body)))
+    } catch (err) {
+      if (err instanceof ZodError) {
+        res
+          .status(400)
+          .json({ error: { code: 'VALIDATION_ERROR', message: 'invalid source patch' } })
+        return
+      }
+      mapServiceError(res, err, next)
+    }
+  })
+
+  router.delete('/sources/:id', async (req, res, next) => {
+    try {
+      const id = Number.parseInt(String(req.params.id), 10)
+      if (!Number.isInteger(id)) throw new AdminServiceError(400, 'VALIDATION_ERROR', 'invalid id')
+      res.json(await getContainer().sources.remove(id))
+    } catch (err) {
+      mapServiceError(res, err, next)
     }
   })
 

@@ -21,6 +21,7 @@ import {
   SUMMARY_PROMPT_VERSION,
   SummaryOutputSchema,
   buildSummaryPrompt,
+  type SummaryLocale,
 } from '../../ai/prompts/summary'
 import { sha256Hex } from '../../lib/hash'
 import { truncateText } from '../../lib/html'
@@ -48,6 +49,8 @@ export interface EnrichServiceDeps {
   /** 成本费率（USD/1K tokens），写入 AiAnalysis.costUsd（默认 0=只记 tokens） */
   costPer1kIn?: number
   costPer1kOut?: number
+  /** AI 摘要输出语言（V0.14 #5；默认 zh-CN，en-US 时 summary/keyPoints 英文输出） */
+  summaryLocale?: SummaryLocale
   now?: () => Date
 }
 
@@ -172,12 +175,13 @@ export class EnrichService {
       costUsd: this.recordCost(stats, entities.tokensIn, entities.tokensOut),
     })
 
-    // 3. SUMMARY（简体中文生成式摘要）
+    // 3. SUMMARY（生成式摘要——输出语言随 AI_SUMMARY_LOCALE，V0.14 #5）
     const summaryPrompt = buildSummaryPrompt({
       title: article.title,
       excerpt,
       sourceName: article.sourceName,
       language: article.language,
+      locale: this.deps.summaryLocale ?? 'zh-CN',
     })
     const summary = await provider.completeJson(summaryPrompt, SummaryOutputSchema)
     this.deps.budget.record(summary.tokensIn, summary.tokensOut)

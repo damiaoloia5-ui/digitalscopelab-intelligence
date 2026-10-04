@@ -3,6 +3,7 @@ import { AiNotConfiguredError, createAiProvider, type AiProvider } from './ai/pr
 import { getEnv } from './config/env'
 import { getPrisma } from './lib/prisma'
 import { AdminService, InsightService } from './modules/admin/admin.service'
+import { SourceService } from './modules/admin/sources.service'
 import { BriefService, type BriefGenerateStats } from './modules/brief/brief.service'
 import { EnrichService, type EnrichStats } from './modules/enrich/enrich.service'
 import { PrismaEnrichRepository } from './modules/enrich/prisma-enrich.repository'
@@ -27,6 +28,7 @@ export interface Container {
   admin: AdminService
   brief: BriefService
   insights: InsightService
+  sources: SourceService
   importance: ImportanceService
   trend: TrendService
   cleanup: CleanupService
@@ -82,6 +84,7 @@ export function getContainer(): Container {
       batchLimit: env.INGEST_ENRICH_BATCH,
       costPer1kIn: env.AI_COST_PER_1K_IN,
       costPer1kOut: env.AI_COST_PER_1K_OUT,
+      summaryLocale: env.AI_SUMMARY_LOCALE,
     }),
     admin: new AdminService(prisma),
     importance: new ImportanceService(prisma),
@@ -94,6 +97,7 @@ export function getContainer(): Container {
       revalidateSecret: env.INTELLIGENCE_REVALIDATE_SECRET,
     }),
     insights: new InsightService(prisma),
+    sources: new SourceService(prisma),
   }
   return container
 }

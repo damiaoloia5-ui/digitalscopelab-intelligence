@@ -23,6 +23,9 @@ const EnvSchema = z.object({
   // 成本费率（USD / 1K tokens；默认 0 = 只记 tokens 不折算金额）
   AI_COST_PER_1K_IN: z.coerce.number().min(0).default(0),
   AI_COST_PER_1K_OUT: z.coerce.number().min(0).default(0),
+  // AI 摘要输出语言（V0.14 #5：多语言 locale 接线——summarize/brief 文案跟随；
+  // 默认 zh-CN = 简体中文生成式要点（PRODUCT_PLAN §11），en-US = 英文输出）
+  AI_SUMMARY_LOCALE: z.enum(['zh-CN', 'en-US']).default('zh-CN'),
 
   // Ingest 抓取 / 简报 / 评分 / 趋势（INTEL-SCHED：SCORE 排 ENRICH 后半小时窗口）
   INGEST_FETCH_CRON: z.string().default('*/30 * * * *'),

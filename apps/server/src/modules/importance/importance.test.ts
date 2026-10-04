@@ -86,4 +86,53 @@ describe('scoreImportance', () => {
     })
     expect(r.factors.find((f) => f.key === 'aiConfidence')!.contribution).toBe(30)
   })
+
+  it('V0.14 #5：reliabilityScore 缩放来源层级因子（T1×r80 → 14，四舍五入）', () => {
+    const r = scoreImportance({
+      sourceTier: 'T1',
+      sourceReliability: 80,
+      sourceCount: 1,
+      publishedAt: now,
+      now,
+    })
+    const tier = r.factors.find((f) => f.key === 'sourceTier')!
+    expect(tier.contribution).toBe(14)
+    expect(tier.detail).toBe('T1 × r80')
+    expect(r.reason).toContain('T1 × r80')
+  })
+
+  it('reliabilityScore 未配置（null）不缩放；越界夹取 [0,100]', () => {
+    const noReliability = scoreImportance({
+      sourceTier: 'T1',
+      sourceReliability: null,
+      sourceCount: 1,
+      publishedAt: now,
+      now,
+    })
+    expect(noReliability.factors.find((f) => f.key === 'sourceTier')!.contribution).toBe(18)
+    expect(noReliability.factors.find((f) => f.key === 'sourceTier')!.detail).toBe('T1')
+
+    const over = scoreImportance({
+      sourceTier: 'T2',
+      sourceReliability: 250,
+      sourceCount: 1,
+      publishedAt: now,
+      now,
+    })
+    // 250 → 100：T2 不缩放
+    expect(over.factors.find((f) => f.key === 'sourceTier')!.contribution).toBe(10)
+    const under = scoreImportance({
+      sourceTier: 'T2',
+      sourceReliability: -30,
+      sourceCount: 1,
+      publishedAt: now,
+      now,
+    })
+    // -30 → 0：层级因子归零（低可靠源不应白拿层级分）
+    expect(under.factors.find((f) => f.key === 'sourceTier')!.contribution).toBe(0)
+  })
+
+  it('模型版本线 v2（reliability 接入后口径变更可追溯）', () => {
+    expect(IMPORTANCE_MODEL_VERSION).toBe('heuristic-v2')
+  })
 })

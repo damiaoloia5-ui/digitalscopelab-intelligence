@@ -78,7 +78,7 @@ export const zhCN = {
     stripCategories: '活跃分类',
     stripEvents: '48H 事件',
     stripSources: '活跃信源',
-    dstiStrip: 'DSTI · heuristic-v1 · 评分校准中',
+    dstiStrip: 'DSTI · heuristic-v2 · 评分校准中',
     leadKicker: 'TODAY · 今日要点',
     leadWhyLabel: '为什么重要',
     leadBasisSource: '信源',
@@ -86,7 +86,7 @@ export const zhCN = {
     whyRankedKicker: 'WHY · 排名依据',
     whyMattersKicker: 'WHY · 为什么重要',
     whyMattersPending: 'AI 摘要待生成——启用后呈现生成式要点。',
-    whyRankedFactors: '启发式因子（heuristic-v1）',
+    whyRankedFactors: '启发式因子（heuristic-v2）',
     trendRail: '7D TREND · 主题趋势',
     systemRail: 'SYSTEM · 系统状态',
     systemLastIngest: '最近采集',
@@ -195,9 +195,9 @@ export const zhCN = {
     positioningTitle: '定位：Trend Score，而非 Index',
     positioningBody:
       'DSTI（DigitalScope Trend Score）是相对趋势评分。我们刻意在初期不使用「指数」称谓：评分是可解释、可迭代的相对量，避免过早绝对化。所有权重、公式版本与基线校准方法在本页公开。',
-    factorsTitle: '评分因子构成（t1 · heuristic-v1，即当前实现）',
+    factorsTitle: '评分因子构成（t1 · heuristic-v2，即当前实现）',
     factorsBody:
-      '当前评分引擎为确定性五因子加权（版本 heuristic-v1）：基线 20 分 + 信源分级（T1=18/T2=10/T3=4）+ 多源确认（2 源 +14 / ≥3 源 +22）+ 时效衰减（<6h=20 / <24h=14 / <72h=8 / 更早=0）+ AI 影响分析置信度（0–30，未富化为 0 不虚标）。总分截断至 0–100。无 AI 时置信度恒为 0.35（启发式档）。规划中的 Volume/Momentum/Engagement/Breadth 四因子体系为下一版本方向，实现前不在此宣称。',
+      '当前评分引擎为确定性五因子加权（版本 heuristic-v2）：基线 20 分 + 信源分级（T1=18/T2=10/T3=4；源已评定可靠性时按 reliabilityScore 0–100 等比缩放本因子，未评定不缩放）+ 多源确认（2 源 +14 / ≥3 源 +22）+ 时效衰减（<6h=20 / <24h=14 / <72h=8 / 更早=0）+ AI 影响分析置信度（0–30，未富化为 0 不虚标）。总分截断至 0–100。无 AI 时置信度恒为 0.35（启发式档）。规划中的 Volume/Momentum/Engagement/Breadth 四因子体系为下一版本方向，实现前不在此宣称。',
     baselineTitle: '基线与趋势口径',
     baselineBody:
       '趋势动量（momentum）= 当前 7 日窗口相对此前 7 日窗口的分类信号量环比变化率；前一窗口为 0 且当前有信号时，动量取满档 1（语义：话题从无到有，非数值暴涨）。上线前以观察期数据校准；校准完成前站点诚实展示空态，不呈现任何评分。',
@@ -377,7 +377,7 @@ export const enUS: Dictionary = {
     stripCategories: 'CATEGORIES',
     stripEvents: '48H EVENTS',
     stripSources: 'SOURCES',
-    dstiStrip: 'DSTI · heuristic-v1 · CALIBRATION MODE',
+    dstiStrip: 'DSTI · heuristic-v2 · CALIBRATION MODE',
     leadKicker: 'TODAY · LEAD EVENT',
     leadWhyLabel: 'Why it matters',
     leadBasisSource: 'source',
@@ -385,7 +385,7 @@ export const enUS: Dictionary = {
     whyRankedKicker: 'WHY IT RANKED',
     whyMattersKicker: 'WHY IT MATTERS',
     whyMattersPending: 'AI summary pending — available once enrichment is on.',
-    whyRankedFactors: 'Heuristic factors (heuristic-v1)',
+    whyRankedFactors: 'Heuristic factors (heuristic-v2)',
     trendRail: '7-DAY TRENDS',
     systemRail: 'SYSTEM',
     systemLastIngest: 'Last ingest',
@@ -497,9 +497,9 @@ export const enUS: Dictionary = {
     positioningTitle: 'Positioning: Trend Score, not Index',
     positioningBody:
       'DSTI (DigitalScope Trend Score) is a relative trend score. We deliberately avoid the word “index” early on: a score is explainable and iterable, avoiding premature absoluteness. Weights, formula versions and baseline calibration are published on this page.',
-    factorsTitle: 'Scoring factors (t1 · heuristic-v1, the current implementation)',
+    factorsTitle: 'Scoring factors (t1 · heuristic-v2, the current implementation)',
     factorsBody:
-      'The current scoring engine is a deterministic five-factor weighted sum (version heuristic-v1): baseline 20 + source tier (T1=18/T2=10/T3=4) + multi-source confirmation (2 sources +14 / ≥3 sources +22) + recency decay (<6h=20 / <24h=14 / <72h=8 / older=0) + AI impact-analysis confidence (0–30; zero — never inflated — when enrichment is pending). Total clamped to 0–100. Without AI, confidence is fixed at 0.35 (heuristic tier). The planned Volume/Momentum/Engagement/Breadth system is a future version and is not claimed here until implemented.',
+      'The current scoring engine is a deterministic five-factor weighted sum (version heuristic-v2): baseline 20 + source tier (T1=18/T2=10/T3=4; scaled proportionally by the source reliability score 0–100 when assessed, unscaled otherwise) + multi-source confirmation (2 sources +14 / ≥3 sources +22) + recency decay (<6h=20 / <24h=14 / <72h=8 / older=0) + AI impact-analysis confidence (0–30; zero — never inflated — when enrichment is pending). Total clamped to 0–100. Without AI, confidence is fixed at 0.35 (heuristic tier). The planned Volume/Momentum/Engagement/Breadth system is a future version and is not claimed here until implemented.',
     baselineTitle: 'Baseline and trend semantics',
     baselineBody:
       'Trend momentum = the relative change rate of per-category signal volume in the current 7-day window versus the previous 7-day window; when the previous window is zero and signals appear, momentum takes the full value 1 (semantics: topic emerging from nothing, not an explosive ratio). Calibration uses observation data before launch; until then the site honestly shows empty states — never a fabricated score.',
