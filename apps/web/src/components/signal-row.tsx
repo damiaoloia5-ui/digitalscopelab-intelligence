@@ -156,7 +156,13 @@ export function SignalRow({
             {item.title}
           </a>
           <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <SourceBadge name={item.source.name} tier={item.source.tier} />
+            <SourceBadge
+              name={item.source.name}
+              tier={item.source.tier}
+              tierLabel={
+                dict.signals.tierShort[item.source.tier as keyof typeof dict.signals.tierShort]
+              }
+            />
             {item.category && categoryName && (
               <CategoryChip
                 slug={item.category.slug}

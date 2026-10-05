@@ -45,7 +45,11 @@ export async function SourceView({
       </nav>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <SourceBadge name={source.name} tier={source.tier} />
+        <SourceBadge
+          name={source.name}
+          tier={source.tier}
+          tierLabel={dict.signals.tierShort[source.tier as keyof typeof dict.signals.tierShort]}
+        />
         <span className="font-mono text-[13px] uppercase text-text-faint">
           {source.code} · LANG {source.language.toUpperCase()}
         </span>

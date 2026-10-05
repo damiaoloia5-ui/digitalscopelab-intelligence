@@ -10,13 +10,25 @@ const TIER_DOT: Record<string, string> = {
   T3: 'bg-text-faint',
 }
 
-export function SourceBadge({ name, tier }: { name: string; tier: string }) {
+/**
+ * 源徽章。tierLabel=用户层人话（权威源/专业源/观察源，W1-C5）；
+ * 原始 T1/T2/T3 代码保留在 title 提示与 methodology 页图例（tierNote）。
+ */
+export function SourceBadge({
+  name,
+  tier,
+  tierLabel,
+}: {
+  name: string
+  tier: string
+  tierLabel?: string
+}) {
   return (
     <span className="inline-flex items-center gap-1.5 font-mono text-[13px]">
       <span className={`h-1.5 w-1.5 rounded-full ${TIER_DOT[tier] ?? 'bg-text-faint'}`} />
-      <span className={TIER_CLASSES[tier] ?? 'text-text-faint'}>
+      <span className={TIER_CLASSES[tier] ?? 'text-text-faint'} title={tier}>
         {name}
-        <span className="text-text-faint"> · {tier}</span>
+        <span className="text-text-faint"> · {tierLabel ?? tier}</span>
       </span>
     </span>
   )

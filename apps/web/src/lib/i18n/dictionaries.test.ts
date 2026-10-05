@@ -32,3 +32,25 @@ describe('i18n', () => {
     expect(localePath('en-US', '/articles')).toBe('/en/articles')
   })
 })
+
+describe('用户层文案契约（W1-C5）', () => {
+  it('工程状态词不出现在用户面词典值', () => {
+    const zh = JSON.stringify(dictionaries['zh-CN'])
+    const en = JSON.stringify(dictionaries['en-US'])
+    expect(zh).not.toContain('校准中')
+    expect(zh).not.toContain('按批次')
+    expect(zh).not.toContain('管理面见')
+    expect(en).not.toContain('CALIBRATION MODE')
+    expect(en).not.toContain('batch-updated')
+    expect(en).not.toContain('Managed via DigitalScope Admin')
+  })
+
+  it('tierShort 三档人话标签齐备（zh/en 成对）', () => {
+    expect(dictionaries['zh-CN'].signals.tierShort).toEqual({
+      T1: '权威源',
+      T2: '专业源',
+      T3: '观察源',
+    })
+    expect(Object.keys(dictionaries['en-US'].signals.tierShort)).toEqual(['T1', 'T2', 'T3'])
+  })
+})

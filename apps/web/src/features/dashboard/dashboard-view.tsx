@@ -84,16 +84,12 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
                   </span>
                 </span>
               )}
-              {lead.representative.importance?.confidence != null && (
-                <span className="rounded border border-line/80 px-1.5 py-0.5">
-                  {dict.signals.importanceConfidence}{' '}
-                  <span className="tabular-nums text-text-primary">
-                    {Math.round(lead.representative.importance.confidence * 100)}%
-                  </span>
-                </span>
-              )}
+              {/* W1-C5：置信度百分比不再上用户面（AI 参与已由 aiAssessed 用词表达） */}
               <span className="rounded border border-line/80 px-1.5 py-0.5">
-                {lead.representative.source.tier} · {dict.dashboard.leadBasisSource}
+                {dict.signals.tierShort[
+                  lead.representative.source.tier as keyof typeof dict.signals.tierShort
+                ] ?? lead.representative.source.tier}{' '}
+                · {dict.dashboard.leadBasisSource}
               </span>
               <span className="rounded border border-line/80 px-1.5 py-0.5 text-signal-neutral">
                 {lead.sourceCount} {dict.dashboard.eventsSources}
@@ -333,7 +329,6 @@ export async function DashboardView({ locale, dict }: { locale: Locale; dict: Di
                     {formatCount(stats.activeSources, locale)}
                   </span>
                 </li>
-                <li>{dict.dashboard.systemImpactOff}</li>
               </ul>
             </section>
 

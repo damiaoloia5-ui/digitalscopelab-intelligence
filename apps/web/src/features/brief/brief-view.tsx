@@ -83,7 +83,13 @@ export async function BriefView({
 
       {/* 元信息栏 */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-4 font-mono text-[13px] text-text-faint">
-        <SourceBadge name={brief.source.name} tier={brief.source.tier} />
+        <SourceBadge
+          name={brief.source.name}
+          tier={brief.source.tier}
+          tierLabel={
+            dict.signals.tierShort[brief.source.tier as keyof typeof dict.signals.tierShort]
+          }
+        />
         <time>{formatDateTime(brief.publishedAt, locale)} UTC</time>
         <span>LANG {brief.language.toUpperCase()}</span>
         {categoryName && brief.category && (
