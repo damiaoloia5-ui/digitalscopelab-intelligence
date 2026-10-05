@@ -8,6 +8,8 @@ export interface NormalizedItem {
   author: string | null
   contentText: string
   topImageUrl: string | null
+  /** RSS <category> / Atom <category term> 归一化（小写；W1-C3 频道过滤用） */
+  categories: string[]
 }
 
 interface RssItemRaw {
@@ -19,6 +21,7 @@ interface RssItemRaw {
   'content:encoded'?: string | number
   description?: string | number
   enclosure?: { '@_url'?: string }
+  category?: string | number | Array<string | number>
 }
 
 interface AtomEntryRaw {
@@ -31,6 +34,7 @@ interface AtomEntryRaw {
   author?: { name?: string | number } | Array<{ name?: string | number }>
   content?: string | { '#text'?: string | number }
   summary?: string | number
+  category?: Array<{ '@_term'?: string | number }> | { '@_term'?: string | number }
 }
 
 const parser = new XMLParser({
@@ -62,6 +66,22 @@ function pickContent(item: RssItemRaw): string {
   return asText(item['content:encoded']) ?? asText(item.description) ?? ''
 }
 
+/** 频道类目归一化：RSS <category> / Atom <category term> → 小写去重（上限 8 个） */
+function asCategories(raw: RssItemRaw['category'] | AtomEntryRaw['category']): string[] {
+  if (raw === undefined) return []
+  const list = Array.isArray(raw) ? raw : [raw]
+  const terms = list
+    .map((entry) => {
+      if (typeof entry === 'object' && entry !== null) {
+        return asText((entry as { '@_term'?: string | number })['@_term'])
+      }
+      return asText(entry as string | number | undefined)
+    })
+    .filter((term): term is string => term !== null)
+    .map((term) => term.toLowerCase().slice(0, 64))
+  return [...new Set(terms)].slice(0, 8)
+}
+
 /** RSS 2.0 / Atom → 归一化条目。解析失败抛错（由 job 记 FAILED）。 */
 export function parseFeed(xml: string, now = new Date()): NormalizedItem[] {
   const doc = parser.parse(xml) as Record<string, unknown>
@@ -89,6 +109,7 @@ export function parseFeed(xml: string, now = new Date()): NormalizedItem[] {
           topImageUrl: item.enclosure?.['@_url']?.startsWith('http')
             ? item.enclosure['@_url']
             : firstImage(contentHtml),
+          categories: asCategories(item.category),
         },
       ]
     })
@@ -112,6 +133,7 @@ export function parseFeed(xml: string, now = new Date()): NormalizedItem[] {
           author: asText(authors?.name),
           contentText: stripHtmlToText(contentText).slice(0, 20_000),
           topImageUrl: firstImage(contentText),
+          categories: asCategories(entry.category),
         },
       ]
     })

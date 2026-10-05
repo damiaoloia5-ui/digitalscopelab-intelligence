@@ -164,3 +164,47 @@ describe('IngestService.runFetch', () => {
     expect(stats.created).toBe(3)
   })
 })
+
+describe('IngestService.runFetch · W1-C3 源级频道过滤', () => {
+  it('skipTitleMatchers 命中的条目不入库（计入 filtered，不算 duplicated）', async () => {
+    const repo = new MemoryIngestRepository()
+    repo.sources = [makeSource({ skipTitleMatchers: [/inference cost/i] })]
+    const stats = await makeService(repo, async () => rssXml).runFetch()
+    expect(stats.filtered).toBe(1)
+    expect(stats.created).toBe(2)
+    expect(stats.duplicated).toBe(0)
+    expect(repo.articles.map((a) => a.title)).not.toContain('ML inference cost drops again')
+  })
+
+  it('skipCategories 子串匹配 RSS 类目（大小写不敏感）', async () => {
+    const xml = rssXml.replace(
+      '</item>',
+      '\n      <category>Wildlife &amp; Nature</category>\n    </item>',
+    )
+    const repo = new MemoryIngestRepository()
+    repo.sources = [makeSource({ skipCategories: ['wildlife'] })]
+    const stats = await makeService(repo, async () => xml).runFetch()
+    expect(stats.filtered).toBe(1)
+    expect(stats.created).toBe(2)
+  })
+
+  it('过滤先于去重与限流：被滤条目不消耗每日额度；重跑仍 filtered', async () => {
+    const repo = new MemoryIngestRepository()
+    repo.sources = [makeSource({ skipTitleMatchers: [/compiler/i, /without pubdate/i] })]
+    const service = makeService(repo, async () => rssXml)
+    const first = await service.runFetch()
+    expect(first.filtered).toBe(2)
+    expect(first.created).toBe(1)
+    const second = await service.runFetch()
+    expect(second.filtered).toBe(2)
+    expect(second.duplicated).toBe(1)
+  })
+
+  it('无过滤配置的源行为不变（缺省字段向后兼容）', async () => {
+    const repo = new MemoryIngestRepository()
+    repo.sources = [makeSource()]
+    const stats = await makeService(repo, async () => rssXml).runFetch()
+    expect(stats.filtered).toBe(0)
+    expect(stats.created).toBe(3)
+  })
+})

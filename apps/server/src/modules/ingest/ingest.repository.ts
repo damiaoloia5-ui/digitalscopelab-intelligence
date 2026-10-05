@@ -12,6 +12,10 @@ export interface SourceDue {
   lastFetchedAt: Date | null
   /** INTEL-SOURCE-HEALTH：连续失败次数（驱动指数退避熔断） */
   consecutiveFailures: number
+  /** W1-C3 频道过滤：命中条目类目的跳过词（小写子串匹配） */
+  skipCategories?: string[]
+  /** W1-C3 频道过滤：标题跳过正则（仓储层编译，服务层只消费） */
+  skipTitleMatchers?: RegExp[]
 }
 
 export interface ExistingArticleLite {

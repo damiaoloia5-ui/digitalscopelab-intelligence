@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Prisma } from '@prisma/client'
 import type { PrismaClient } from '@dsl-intelligence/database'
 
 import { AdminServiceError } from './admin.service'
@@ -11,6 +12,8 @@ import { AdminServiceError } from './admin.service'
  * - API / MANUAL 源不参与自动抓取（listDueSources 过滤 type=RSS），
  *   feedUrl 仅作登记（API 适配器属后续工程，不虚标能力）；
  * - reliabilityScore：0–100 可靠性评分，进入 importance v2 来源层级缩放；
+ * - fetchConfig（W1-C3 频道过滤）：整块替换语义——PATCH 提交即覆盖原 JSON；
+ *   skipTitlePatterns 必须可编译为正则（ReDoS 面用条数 ≤32、长度 ≤64 收敛）；
  * - 已有文章的源禁止物理删除（历史归因不可断链），用 isActive=false 停用。
  */
 
@@ -24,6 +27,33 @@ const codeSchema = z
   .max(32)
   .regex(/^[a-z0-9][a-z0-9-]*$/, 'code 须为小写字母/数字/连字符')
 const urlSchema = z.string().trim().url().max(768)
+
+const skipTerm = z.string().trim().min(1).max(64)
+const skipTitlePattern = z
+  .string()
+  .trim()
+  .min(1)
+  .max(64)
+  .superRefine((value, ctx) => {
+    try {
+      // 词面长度已限 64、条数 ≤32——ReDoS 暴露面收敛；编译失败即时拒绝
+      new RegExp(value)
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'skipTitlePatterns 含无效正则（SOURCE_FETCHCONFIG_INVALID）',
+      })
+    }
+  })
+
+export const FetchConfigSchema = z
+  .object({
+    intervalMinutes: z.number().int().min(1).max(1440).optional(),
+    maxItems: z.number().int().min(1).max(50).optional(),
+    skipCategories: z.array(skipTerm).max(32).optional(),
+    skipTitlePatterns: z.array(skipTitlePattern).max(32).optional(),
+  })
+  .strict()
 
 export const SourceBodySchema = z.object({
   code: codeSchema,
@@ -40,6 +70,7 @@ export const SourceBodySchema = z.object({
   defaultCategoryId: z.number().int().positive().nullish(),
   reliabilityScore: z.number().min(0).max(100).nullish(),
   isActive: z.boolean().default(true),
+  fetchConfig: FetchConfigSchema.nullish(),
 })
 
 export const SourcePatchSchema = z.object({
@@ -57,6 +88,7 @@ export const SourcePatchSchema = z.object({
   defaultCategoryId: z.number().int().positive().nullish(),
   reliabilityScore: z.number().min(0).max(100).nullish(),
   isActive: z.boolean().optional(),
+  fetchConfig: FetchConfigSchema.nullish(),
 })
 
 export type SourceBody = z.infer<typeof SourceBodySchema>
@@ -80,6 +112,7 @@ export class SourceService {
         defaultCategoryId: true,
         reliabilityScore: true,
         isActive: true,
+        fetchConfig: true,
         lastFetchedAt: true,
         lastStatus: true,
         consecutiveFailures: true,
@@ -112,6 +145,7 @@ export class SourceService {
           defaultCategoryId: input.defaultCategoryId ?? null,
           reliabilityScore: input.reliabilityScore ?? null,
           isActive: input.isActive,
+          fetchConfig: input.fetchConfig ?? Prisma.JsonNull,
         },
       })
     } catch (err) {
@@ -143,6 +177,8 @@ export class SourceService {
       data.defaultCategoryId = input.defaultCategoryId ?? null
     if (input.reliabilityScore !== undefined) data.reliabilityScore = input.reliabilityScore ?? null
     if (input.isActive !== undefined) data.isActive = input.isActive
+    // W1-C3：fetchConfig 整块替换（null=清除全部过滤配置）
+    if (input.fetchConfig !== undefined) data.fetchConfig = input.fetchConfig ?? Prisma.JsonNull
     try {
       return await this.prisma.source.update({ where: { id }, data })
     } catch (err) {

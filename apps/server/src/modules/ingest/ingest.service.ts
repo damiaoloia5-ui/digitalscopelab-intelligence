@@ -1,7 +1,7 @@
 import { FetchGuardError, safeFetchText } from '../../lib/fetch-guard'
 import { logger } from '../../lib/logger'
 import { isNearDuplicateTitle, clusterKeyOf, urlHashOf } from './dedup'
-import type { IngestRepository } from './ingest.repository'
+import type { IngestRepository, SourceDue } from './ingest.repository'
 import { parseFeed } from './normalize'
 
 export interface FetchStats {
@@ -14,6 +14,8 @@ export interface FetchStats {
   sourcesFailed: number
   /** 每日入库限流：当日额度用尽后被跳过的新条目数（次日自动恢复，条目仍留在源里） */
   throttled: number
+  /** W1-C3 频道过滤：命中源级 skipCategories/skipTitlePatterns 而不入库的条目数 */
+  filtered: number
 }
 
 export interface IngestServiceDeps {
@@ -29,9 +31,29 @@ export interface IngestServiceDeps {
 }
 
 /**
- * FETCH 阶段：抓取 → 归一化 → 去重（urlHash 精确 + 标题 SimHash 近聚簇）
- * → 落库 INGESTED。dedup 严格先于任何 AI 调用（所有者要求 #4：避免重复成本）。
+ * FETCH 阶段：抓取 → 归一化 → 源级频道过滤（W1-C3）→ 去重（urlHash 精确 +
+ * 标题 SimHash 近聚簇）→ 落库 INGESTED。dedup 严格先于任何 AI 调用
+ * （所有者要求 #4：避免重复成本）。
  */
+
+/** W1-C3：源级频道过滤——类目词（小写子串）或标题正则任一命中即跳过入库 */
+function matchesSourceFilter(
+  source: SourceDue,
+  item: { title: string; categories: string[] },
+): boolean {
+  const skipCategories = source.skipCategories ?? []
+  if (
+    skipCategories.length > 0 &&
+    item.categories.some((category) => {
+      const lc = category.toLowerCase()
+      return skipCategories.some((term) => lc.includes(term))
+    })
+  ) {
+    return true
+  }
+  const matchers = source.skipTitleMatchers ?? []
+  return matchers.some((matcher) => matcher.test(item.title))
+}
 export class IngestService {
   private readonly now: () => Date
 
@@ -49,6 +71,7 @@ export class IngestService {
       nearDuplicated: 0,
       sourcesFailed: 0,
       throttled: 0,
+      filtered: 0,
     }
 
     // 每日入库限流：与 AI 预算同一日界（服务器本地零点），额度跨 FETCH 轮共享
@@ -74,6 +97,12 @@ export class IngestService {
         let failures = 0
         for (const item of items) {
           try {
+            // W1-C3：源级频道过滤先于去重/AI/入库——被滤条目计入 stats.filtered
+            // （不误报 duplicated，也不消耗每日额度）
+            if (matchesSourceFilter(source, item)) {
+              stats.filtered += 1
+              continue
+            }
             const urlHash = urlHashOf(item.url)
             const existingId = await this.deps.repo.findArticleIdByUrlHash(urlHash)
             if (existingId !== null) {

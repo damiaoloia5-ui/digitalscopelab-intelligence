@@ -172,3 +172,55 @@ describe('SourceService', () => {
     expect(SourceBodySchema.parse({ ...validBody, code: 'a-b2' }).code).toBe('a-b2')
   })
 })
+
+describe('fetchConfig · W1-C3 频道过滤配置校验', () => {
+  const validBody = {
+    code: 'example-rss',
+    name: 'Example RSS',
+    homeUrl: 'https://example.com',
+    feedUrl: 'https://example.com/rss',
+    type: 'RSS',
+    tier: 'T2',
+    language: 'en',
+  }
+
+  it('合法 fetchConfig 通过（skipCategories + 可编译 skipTitlePatterns）', () => {
+    const parsed = SourceBodySchema.parse({
+      ...validBody,
+      fetchConfig: { skipCategories: ['wildlife'], skipTitlePatterns: ['techcrunch disrupt'] },
+    })
+    expect(parsed.fetchConfig?.skipCategories).toEqual(['wildlife'])
+  })
+
+  it('无效正则在 schema 层拒绝（SOURCE_FETCHCONFIG_INVALID）', () => {
+    const result = SourceBodySchema.safeParse({
+      ...validBody,
+      fetchConfig: { skipTitlePatterns: ['([unclosed'] },
+    })
+    expect(result.success).toBe(false)
+    expect(JSON.stringify(result.error?.issues)).toContain('SOURCE_FETCHCONFIG_INVALID')
+  })
+
+  it('未知键拒绝（strict）+ 条数/长度上限收敛', () => {
+    expect(
+      SourceBodySchema.safeParse({ ...validBody, fetchConfig: { unknownKey: true } }).success,
+    ).toBe(false)
+    expect(
+      SourceBodySchema.safeParse({
+        ...validBody,
+        fetchConfig: { skipCategories: Array.from({ length: 33 }, () => 'x') },
+      }).success,
+    ).toBe(false)
+    expect(
+      SourceBodySchema.safeParse({
+        ...validBody,
+        fetchConfig: { skipCategories: ['x'.repeat(65)] },
+      }).success,
+    ).toBe(false)
+  })
+
+  it('null 清除 / 缺省不传均合法', () => {
+    expect(SourceBodySchema.safeParse({ ...validBody, fetchConfig: null }).success).toBe(true)
+    expect(SourceBodySchema.safeParse(validBody).success).toBe(true)
+  })
+})

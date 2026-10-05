@@ -21,6 +21,27 @@ interface SourceRow {
 interface FetchConfig {
   intervalMinutes?: number
   maxItems?: number
+  /** W1-C3 频道过滤（运营经 Admin 配置；schema 层已校验正则可编译） */
+  skipCategories?: string[]
+  skipTitlePatterns?: string[]
+}
+
+/** W1-C3 防御性上限（schema 层为主，此处兜底脏数据）：条数 ≤32、长度 ≤64 */
+const SKIP_LIST_MAX = 32
+const SKIP_TERM_MAX = 64
+
+function compileSkipMatchers(patterns: unknown): RegExp[] {
+  if (!Array.isArray(patterns)) return []
+  const matchers: RegExp[] = []
+  for (const raw of patterns.slice(0, SKIP_LIST_MAX)) {
+    if (typeof raw !== 'string' || raw.length === 0 || raw.length > SKIP_TERM_MAX) continue
+    try {
+      matchers.push(new RegExp(raw, 'i'))
+    } catch {
+      // 脏正则不阻断采集（schema 层本应拦截）；跳过并继续
+    }
+  }
+  return matchers
 }
 
 /** INTEL-SOURCE-HEALTH：指数退避上限（2^5=32 倍基础间隔 ≈ 30min→16h，封顶防风暴） */
@@ -39,6 +60,13 @@ function toSourceDue(row: SourceRow): SourceDue {
     maxItems: Math.min(cfg.maxItems ?? 20, 50),
     lastFetchedAt: row.lastFetchedAt,
     consecutiveFailures: row.consecutiveFailures,
+    skipCategories: Array.isArray(cfg.skipCategories)
+      ? cfg.skipCategories
+          .filter((t): t is string => typeof t === 'string' && t.length > 0)
+          .slice(0, SKIP_LIST_MAX)
+          .map((t) => t.slice(0, SKIP_TERM_MAX).toLowerCase())
+      : undefined,
+    skipTitleMatchers: compileSkipMatchers(cfg.skipTitlePatterns),
   }
 }
 

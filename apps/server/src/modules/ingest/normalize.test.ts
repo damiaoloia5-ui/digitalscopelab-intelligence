@@ -48,3 +48,31 @@ describe('parseFeed (非法输入)', () => {
     expect(() => parseFeed('<html><body>nope</body></html>', now)).toThrow()
   })
 })
+
+describe('parseFeed · W1-C3 频道类目抽取', () => {
+  it('RSS <category> 单值与多值归一化（小写、去重、上限 8）', () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>t</title>
+  <item><title>one</title><link>https://e.com/1</link><category>AI</category><category>Chips</category><category>ai</category></item>
+  <item><title>two</title><link>https://e.com/2</link><category>Wildlife &amp; Nature</category></item>
+</channel></rss>`
+    const items = parseFeed(xml, now)
+    expect(items[0]!.categories).toEqual(['ai', 'chips'])
+    expect(items[1]!.categories).toEqual(['wildlife & nature'])
+  })
+
+  it('Atom <category term> 抽取', () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>t</title>
+  <entry><title>one</title><link rel="alternate" href="https://e.com/1"/><category term="Security"/></entry>
+</feed>`
+    const items = parseFeed(xml, now)
+    expect(items[0]!.categories).toEqual(['security'])
+  })
+
+  it('无类目条目 categories 为空数组（不是 undefined）', () => {
+    const items = parseFeed(rssXml, now)
+    expect(items.every((item) => Array.isArray(item.categories))).toBe(true)
+    expect(items.every((item) => item.categories.length === 0)).toBe(true)
+  })
+})
