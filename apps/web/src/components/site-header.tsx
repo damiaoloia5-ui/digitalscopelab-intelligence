@@ -2,8 +2,21 @@ import type { Dictionary } from '@/lib/i18n/dictionaries'
 import type { Locale } from '@/lib/i18n/locales'
 import { localePath } from '@/lib/i18n/routing'
 
+import { SiteMobileNav } from './mobile-nav'
+
 export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const other: Locale = locale === 'zh-CN' ? 'en-US' : 'zh-CN'
+  // W1-C4：导航目的地单源数组（桌面 nav 与移动抽屉同源，杜绝两份清单漂移）。
+  // D4（radar 裁定）：technologies/companies 公开（真实数据支撑）；
+  // graph 隐藏（0.13 不暴露，无 Coming Soon 卡）。
+  const navLinks = [
+    { href: localePath(locale, '/'), label: dict.nav.dashboard },
+    { href: localePath(locale, '/signals'), label: dict.nav.signals },
+    { href: localePath(locale, '/brief'), label: dict.nav.brief },
+    { href: localePath(locale, '/technologies'), label: dict.nav.technologies },
+    { href: localePath(locale, '/companies'), label: dict.nav.companies },
+    { href: localePath(locale, '/methodology'), label: dict.nav.methodology },
+  ]
   return (
     <header className="border-b border-line">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-4 px-4 min-w-0 sm:gap-6 sm:px-6">
@@ -16,44 +29,15 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
           </span>
         </a>
         <nav className="ml-4 hidden items-center gap-1 text-sm text-text-secondary md:flex">
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/')}
-          >
-            {dict.nav.dashboard}
-          </a>
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/signals')}
-          >
-            {dict.nav.signals}
-          </a>
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/brief')}
-          >
-            {dict.nav.brief}
-          </a>
-          {/* D4（radar 裁定）：technologies/companies 公开（真实数据支撑）；
-              graph 隐藏（0.13 不暴露，无 Coming Soon 卡） */}
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/technologies')}
-          >
-            {dict.nav.technologies}
-          </a>
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/companies')}
-          >
-            {dict.nav.companies}
-          </a>
-          <a
-            className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
-            href={localePath(locale, '/methodology')}
-          >
-            {dict.nav.methodology}
-          </a>
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              className="rounded px-2.5 py-1.5 hover:bg-bg-raised hover:text-text-primary"
+              href={link.href}
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <a
@@ -70,6 +54,17 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
           >
             {dict.nav.languageCode}
           </a>
+          {/* W1-C4：<md 档导航入口（六个目的地此前在窄屏整体消失，功能性不可用） */}
+          <SiteMobileNav
+            links={navLinks}
+            searchHref={localePath(locale, '/search')}
+            searchLabel={dict.nav.search}
+            languageHref={localePath(other, '/')}
+            languageCode={dict.nav.languageCode}
+            languageLabel={locale === 'zh-CN' ? 'English' : '中文'}
+            menuLabel={dict.nav.menu}
+            closeLabel={dict.nav.close}
+          />
         </div>
       </div>
     </header>
