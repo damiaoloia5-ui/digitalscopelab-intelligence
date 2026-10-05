@@ -1,14 +1,16 @@
 import { PrismaClient } from '@prisma/client'
 
 import { logger } from '../../lib/logger'
+import { classifyArticle } from './classify'
 import { scoreImportance } from './importance'
 
 import type { Prisma } from '@prisma/client'
 
 /**
- * SCORE 任务（Phase 6.5.2）：为全部有效文章计算确定性 importance。
- * 写入 Article.importanceScore + Article.signals.importance（解释结构）。
- * 幂等：重跑覆盖（因子随簇源数/时效变化而更新）。
+ * SCORE 任务（Phase 6.5.2 · W1-C2 v3）：为全部有效文章计算确定性 importance。
+ * 写入 Article.importanceScore + Article.signals.importance（解释结构，
+ * 含 modelVersion=factor 明细——每篇即评分快照，历史可重解释）。
+ * 幂等：重跑覆盖（因子随簇源数/时效/相关性变化而更新；版本回退后重跑即回滚分数）。
  */
 export interface ScoreStats {
   scored: number
@@ -32,9 +34,11 @@ export class ImportanceService {
       select: {
         id: true,
         status: true,
+        title: true,
         publishedAt: true,
         clusterKey: true,
         source: { select: { tier: true, reliabilityScore: true } },
+        category: { select: { slug: true } },
       },
       take: 1000,
       orderBy: { publishedAt: 'desc' },
@@ -89,12 +93,20 @@ export class ImportanceService {
     for (const article of articles) {
       try {
         const cluster = clusterCounts.get(article.clusterKey!)
+        // v3：确定性科技相关性分类（零 AI）——离题内容压分、活动宣传稿减分
+        const classified = classifyArticle({
+          title: article.title,
+          categorySlug: article.category?.slug ?? null,
+        })
         const signals = scoreImportance({
           sourceTier: article.source.tier as 'T1' | 'T2' | 'T3',
           sourceReliability: article.source.reliabilityScore ?? null,
           sourceCount: cluster?.sourceCount ?? 1,
           publishedAt: article.publishedAt,
           aiConfidence: impactConfidence.get(article.id) ?? null,
+          techRelevance: classified.techRelevance,
+          techReason: classified.reason,
+          promoLike: classified.promoLike,
         })
         const key = `${signals.score}|${JSON.stringify(signals)}`
         const group = updateGroups.get(key)

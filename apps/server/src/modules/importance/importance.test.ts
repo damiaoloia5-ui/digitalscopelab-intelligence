@@ -66,13 +66,15 @@ describe('scoreImportance', () => {
     expect(r.reason).toContain('sourceTier:T1')
     expect(r.reason).toContain('multiSource:2 sources')
     expect(r.reason).toContain('aiConfidence:0.80')
-    // factors 完整（含 base），供 UI 展示「为什么是这个分」
+    // factors 完整（含 base 与 v3 修饰因子），供 UI 展示「为什么是这个分」；
+    // promoPenalty 仅在 promoLike=true 时入列
     expect(r.factors.map((f) => f.key)).toEqual([
       'base',
       'sourceTier',
       'multiSource',
       'recency',
       'aiConfidence',
+      'techRelevance',
     ])
   })
 
@@ -132,7 +134,118 @@ describe('scoreImportance', () => {
     expect(under.factors.find((f) => f.key === 'sourceTier')!.contribution).toBe(0)
   })
 
-  it('模型版本线 v2（reliability 接入后口径变更可追溯）', () => {
-    expect(IMPORTANCE_MODEL_VERSION).toBe('heuristic-v2')
+  it('模型版本线 v3（科技相关性接入后口径变更可追溯）', () => {
+    expect(IMPORTANCE_MODEL_VERSION).toBe('heuristic-v3')
+  })
+
+  it('v3 缺省输入（无相关性/无 promo）与 v2 分数完全一致——向后兼容回归门', () => {
+    const legacy = scoreImportance({
+      sourceTier: 'T1',
+      sourceCount: 3,
+      publishedAt: new Date('2026-09-08T11:00:00Z'),
+      now,
+      aiConfidence: 0.9,
+    })
+    expect(legacy.score).toBe(100)
+    const tech = legacy.factors.find((f) => f.key === 'techRelevance')!
+    expect(tech.contribution).toBe(0)
+    expect(legacy.factors.find((f) => f.key === 'promoPenalty')).toBeUndefined()
+  })
+
+  it('v3 科技相关性 ×0.25：压分因子以负贡献入列且进 reason', () => {
+    // base20 + tier18 + recency20 + ai0 = 58 → capped 58 → ×0.25 = 15（round 14.5）
+    const r = scoreImportance({
+      sourceTier: 'T1',
+      sourceCount: 1,
+      publishedAt: new Date('2026-09-08T09:00:00Z'),
+      now,
+      techRelevance: 0.25,
+      techReason: 'off-topic:wildlife',
+    })
+    expect(r.score).toBe(15)
+    const tech = r.factors.find((f) => f.key === 'techRelevance')!
+    expect(tech.contribution).toBe(15 - 58)
+    expect(tech.detail).toContain('tech ×0.25 (off-topic:wildlife)')
+    expect(r.reason).toContain('techRelevance:tech ×0.25')
+  })
+
+  it('v3 边界类目 ×0.6 中档压分', () => {
+    const r = scoreImportance({
+      sourceTier: 'T1',
+      sourceCount: 1,
+      publishedAt: new Date('2026-09-08T09:00:00Z'),
+      now,
+      techRelevance: 0.6,
+    })
+    // 58 → round(58 × 0.6) = 35
+    expect(r.score).toBe(35)
+  })
+
+  it('v3 活动宣传稿固定 −15，且不跌破 0', () => {
+    const base = scoreImportance({
+      sourceTier: 'T2',
+      sourceCount: 1,
+      publishedAt: new Date('2026-09-08T09:00:00Z'),
+      now,
+    })
+    const promo = scoreImportance({
+      sourceTier: 'T2',
+      sourceCount: 1,
+      publishedAt: new Date('2026-09-08T09:00:00Z'),
+      now,
+      promoLike: true,
+    })
+    // 50 − 15 = 35
+    expect(promo.score).toBe(base.score - 15)
+    expect(promo.factors.find((f) => f.key === 'promoPenalty')!.contribution).toBe(-15)
+
+    const floored = scoreImportance({
+      sourceTier: 'T3',
+      sourceCount: 1,
+      publishedAt: new Date('2026-09-01T00:00:00Z'),
+      now,
+      promoLike: true,
+    })
+    expect(floored.score).toBeGreaterThanOrEqual(0)
+  })
+
+  it('v3 乘数与惩罚叠加并 clamp [0,100]；乘数越界夹取 [0.25,1]', () => {
+    const both = scoreImportance({
+      sourceTier: 'T1',
+      sourceCount: 3,
+      publishedAt: new Date('2026-09-08T11:00:00Z'),
+      now,
+      aiConfidence: 0.9,
+      techRelevance: 0.25,
+      promoLike: true,
+    })
+    // 加分和 107 → capped 100 → ×0.25 = 25 → −15 = 10
+    expect(both.score).toBe(10)
+    expect(both.factors.map((f) => f.key)).toEqual([
+      'base',
+      'sourceTier',
+      'multiSource',
+      'recency',
+      'aiConfidence',
+      'techRelevance',
+      'promoPenalty',
+    ])
+
+    const overMult = scoreImportance({
+      sourceTier: 'T2',
+      sourceCount: 1,
+      publishedAt: now,
+      now,
+      techRelevance: 2,
+    })
+    expect(overMult.factors.find((f) => f.key === 'techRelevance')!.detail).toContain('×1')
+    const underMult = scoreImportance({
+      sourceTier: 'T2',
+      sourceCount: 1,
+      publishedAt: now,
+      now,
+      techRelevance: 0.01,
+    })
+    expect(underMult.factors.find((f) => f.key === 'techRelevance')!.detail).toContain('×0.25')
   })
 })
