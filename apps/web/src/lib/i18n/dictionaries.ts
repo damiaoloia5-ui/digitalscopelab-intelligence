@@ -210,9 +210,6 @@ export const zhCN = {
   },
   footer: {
     ecosystem: 'DigitalScopeLab 生态',
-    main: '品牌总站',
-    blog: 'Blog',
-    diagram: 'Diagram',
     cadence: '数据每日更新',
     disclaimer: '© DigitalScopeLab · 摘要由 AI 生成并标注，原文版权归来源所有',
   },
@@ -514,9 +511,6 @@ export const enUS: Dictionary = {
   },
   footer: {
     ecosystem: 'DigitalScopeLab ecosystem',
-    main: 'Main site',
-    blog: 'Blog',
-    diagram: 'Diagram',
     cadence: 'Data updated daily',
     disclaimer:
       '© DigitalScopeLab · AI summaries are labeled; original copyright belongs to sources',

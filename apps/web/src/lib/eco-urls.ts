@@ -13,6 +13,9 @@ export const LOCAL_ECO_PORTS = {
   diagramEditor: 3601,
   intelligence: 3300,
   tools: 5176,
+  open: 5177,
+  /** yanxi 本地评审 = docker staging 栈 nginx（宿主 80 口） */
+  yanxi: 80,
   admin: 5180,
   api: 3010,
 } as const
@@ -27,6 +30,8 @@ const HOST_MAP: Readonly<Record<string, { port: number; editorSplit?: boolean }>
   },
   'intelligence.digitalscopelab.com': { port: LOCAL_ECO_PORTS.intelligence },
   'tools.digitalscopelab.com': { port: LOCAL_ECO_PORTS.tools },
+  'open.digitalscopelab.com': { port: LOCAL_ECO_PORTS.open },
+  'yanxi.digitalscopelab.com': { port: LOCAL_ECO_PORTS.yanxi },
   'admin.digitalscopelab.com': { port: LOCAL_ECO_PORTS.admin },
   'api.digitalscopelab.com': { port: LOCAL_ECO_PORTS.api },
 }
