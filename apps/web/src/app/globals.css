@@ -4,7 +4,29 @@
 /*
  * DigitalScope Intelligence — Terminal Noir 设计语言
  * 事实源：docs/UI_DESIGN_PLAN.md §2（改 token 先改文档）
+ *
+ * Phase 3 / T3：--dsl- 生态令牌经 @theme inline 桥接到 Tailwind 颜色类
+ * （如 bg-dsl-surface 可直接在组件消费）。产品私有 Terminal Noir 令牌
+ * 保持独立（--color-bg-base 等）——不映射为 dsl 值，保留产品气质。
  */
+@theme inline {
+  --color-dsl-bg: var(--dsl-bg);
+  --color-dsl-surface: var(--dsl-surface);
+  --color-dsl-surface-alt: var(--dsl-surface-alt);
+  --color-dsl-border: var(--dsl-border);
+  --color-dsl-border-strong: var(--dsl-border-strong);
+  --color-dsl-text: var(--dsl-text);
+  --color-dsl-text-muted: var(--dsl-text-muted);
+  --color-dsl-text-faint: var(--dsl-text-faint);
+  --color-dsl-primary: var(--dsl-primary);
+  --color-dsl-primary-hover: var(--dsl-primary-hover);
+  --color-dsl-primary-soft: var(--dsl-primary-soft);
+  --color-dsl-success: var(--dsl-success);
+  --color-dsl-warning: var(--dsl-warning);
+  --color-dsl-danger: var(--dsl-danger);
+  --color-dsl-info: var(--dsl-info);
+}
+
 @theme {
   --color-bg-base: #05070d;
   --color-bg-raised: #0b1220;
