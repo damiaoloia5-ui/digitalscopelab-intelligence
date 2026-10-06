@@ -32,7 +32,13 @@ export function EcoLinks({
     <ul className={className}>
       {links.map((link) => (
         <li key={link.href} className={liClassName}>
-          <a className="hover:text-text-secondary" href={toLocalEcoUrl(link.href, hostname)}>
+          {/* W1.1/Task A4：生态内跨域跳转统一新标签（保留用户上下文） */}
+          <a
+            className="hover:text-text-secondary"
+            href={toLocalEcoUrl(link.href, hostname)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {link.label}
           </a>
         </li>
