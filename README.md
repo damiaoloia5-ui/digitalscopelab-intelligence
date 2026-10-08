@@ -1,5 +1,7 @@
 # DigitalScope Intelligence
 
+> 生态当前状态与本轮验收边界：[工作区当前状态](../../docs/ECOSYSTEM_CURRENT_STATE.md)（2026-10-08）；历史记录不代表今天的生产状态。
+
 全球科技前沿智能情报平台（DigitalScopeLab 生态成员）。
 
 **不是新闻搬运站**：通过 AI 对全球科技信息做聚合、分类、总结、分析与趋势
